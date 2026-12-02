@@ -9,4 +9,4 @@ node --test
 
 The lexer turns source into positioned tokens. The parser builds an expression tree and encodes precedence. The evaluator visits that tree only after the parser has consumed the entire file.
 
-The first slice intentionally accepts one print statement, integer literals, +, *, and grouping. Statement boundaries are open for the next language decision.
+This slice accepts print statements, integer literals, +, *, and grouping. Each statement must end with an explicit semicolon. Line breaks act as whitespace. The CLI reports the first syntax error in English with a source excerpt and does not execute a partially parsed file.

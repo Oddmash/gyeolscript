@@ -1,15 +1,17 @@
-import { SourceError, tokenize, type Token } from "./lexer.ts";
+import { SourceError } from "./diagnostic.ts";
+import { tokenize, type Token } from "./lexer.ts";
 
 export type Expression =
   | { kind: "number"; value: number }
   | { kind: "binary"; operator: "+" | "*"; left: Expression; right: Expression };
 
-export const parsePrint = (source: string): Expression => {
+export const parseProgram = (source: string): Expression[] => {
   const tokens = tokenize(source);
   let index = 0;
   const current = (): Token => tokens[index];
-  const expect = (kind: Token["kind"], message: string): Token => {
+  const expect = (kind: Exclude<Token["kind"], "invalid">, message: string) => {
     const token = current();
+    if (token.kind === "invalid") throw new SourceError(token.span.start, token.message);
     if (token.kind !== kind) throw new SourceError(token.span.start, message);
     index++;
     return token;
@@ -19,10 +21,10 @@ export const parsePrint = (source: string): Expression => {
     if (current().kind === "(") {
       index++;
       const inner = sum();
-      expect(")", 'Expected ")"');
+      expect(")", 'Expected ")".');
       return inner;
     }
-    const token = expect("number", "Expected a number or a parenthesized expression");
+    const token = expect("number", "Expected a number or a parenthesized expression.");
     return { kind: "number", value: Number(token.text) };
   };
 
@@ -44,10 +46,17 @@ export const parsePrint = (source: string): Expression => {
     return left;
   };
 
-  expect("print", 'Expected "print"');
-  expect("(", 'Expected "(" after "print"');
-  const expression = sum();
-  expect(")", 'Expected ")" after the expression');
-  expect("eof", "Expected end of file after the print statement");
-  return expression;
+  const expressions: Expression[] = [];
+  do {
+    expect("print", 'Expected "print".');
+    expect("(", 'Expected "(" after "print".');
+    const expression = sum();
+    const close = expect(")", 'Expected ")" after the expression.');
+    if (current().kind !== ";") {
+      throw new SourceError(close.span.end, "Expected ';' after the statement.", "Add ';' here.");
+    }
+    index++;
+    expressions.push(expression);
+  } while (current().kind !== "eof");
+  return expressions;
 };
