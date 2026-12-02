@@ -1,16 +1,10 @@
-export type Position = { line: number; column: number };
+import type { Position } from "./diagnostic.ts";
+
 type Span = { start: Position; end: Position };
-type TokenKind = "print" | "number" | "+" | "*" | "(" | ")" | "eof";
-export type Token = { kind: TokenKind; text: string; span: Span };
-
-export class SourceError extends Error {
-  readonly position: Position;
-
-  constructor(position: Position, message: string) {
-    super(message);
-    this.position = position;
-  }
-}
+type TokenKind = "print" | "number" | "+" | "*" | "(" | ")" | ";" | "eof";
+export type Token =
+  | { kind: TokenKind; text: string; span: Span }
+  | { kind: "invalid"; message: string; span: Span };
 
 export const tokenize = (source: string): Token[] => {
   const tokens: Token[] = [];
@@ -23,6 +17,11 @@ export const tokenize = (source: string): Token[] => {
     offset += text.length;
     column += text.length;
     tokens.push({ kind, text, span: { start, end: position() } });
+  };
+
+  const invalidate = (message: string): void => {
+    const start = position();
+    tokens.push({ kind: "invalid", message, span: { start, end: start } });
   };
 
   while (offset < source.length) {
@@ -38,7 +37,7 @@ export const tokenize = (source: string): Token[] => {
       column++;
       continue;
     }
-    if (char === "+" || char === "*" || char === "(" || char === ")") {
+    if (char === "+" || char === "*" || char === "(" || char === ")" || char === ";") {
       emit(char, char);
       continue;
     }
@@ -52,11 +51,15 @@ export const tokenize = (source: string): Token[] => {
       let end = offset + 1;
       while (/[\w]/.test(source.charAt(end))) end++;
       const name = source.slice(offset, end);
-      if (name !== "print") throw new SourceError(position(), `Unknown word "${name}"`);
+      if (name !== "print") {
+        invalidate(`Unknown word "${name}".`);
+        break;
+      }
       emit("print", name);
       continue;
     }
-    throw new SourceError(position(), `Unexpected character "${char}"`);
+    invalidate(`Unexpected character "${char}".`);
+    break;
   }
   emit("eof", "");
   return tokens;
