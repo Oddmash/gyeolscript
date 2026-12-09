@@ -6,7 +6,7 @@ include!("channel.generated.rs");
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Manifest {
-    release: Release,
+    release: String,
     channel: Channel,
 }
 
