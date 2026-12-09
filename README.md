@@ -1,15 +1,17 @@
 # GyeolScript
 
-GyeolScript is a small experimental scripting language for exploring how class contracts can be checked before execution.
+GyeolScript checks and shares data contracts across tools. A contract describes the structure of a JSON input and can generate standalone Rust or TypeScript declarations for supported types. Boundra's optional-rule settings are the first integration.
 
-The first 0.1 slice runs arithmetic print statements. For example, `print(1 + 2 * 3);` prints `7`. Static checking and classes are planned, not implemented yet.
+With Node.js 24.12.0 or newer, try the arithmetic interpreter or generate the TypeScript exception type used by Boundra.
 
-See the [0.1 syntax guide](docs/syntax-v0.1.md) for the supported grammar, runnable examples, and diagnostics. See [CONTRIBUTING.md](CONTRIBUTING.md) for test commands.
+```sh
+node src/cli.ts run examples/arithmetic.gyeol
+node src/contract-cli.ts emit fixtures/boundra/opt-in-rules.gyeol RuleException typescript BoundraRuleException
+```
 
-## First real-world pilot (proposed)
+- [Supported behavior and compatibility](docs/compatibility-v1.md)
+- [Boundra comparison and verification](docs/boundra-contract.md)
+- [Arithmetic syntax](docs/syntax-v0.1.md)
+- [Contributor commands](CONTRIBUTING.md)
 
-- [Use case, fixtures, and adoption criteria](docs/first-use-case.md)
-- [Architecture and diagnostic contracts](docs/pilot-architecture.md)
-- [Implementation sequence and Codex handoff](docs/pilot-implementation.md)
-
-These Korean-language design notes describe proposed behavior. They are not part of the implemented 0.1 syntax.
+The [article pilot](docs/first-use-case.md) records an earlier experiment and the conditions for downstream adoption.
