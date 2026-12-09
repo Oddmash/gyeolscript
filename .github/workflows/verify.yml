@@ -5,6 +5,11 @@ on:
     branches: [develop, main]
     types: [opened, reopened, synchronize, edited, ready_for_review]
   workflow_dispatch:
+    inputs:
+      source_archive:
+        description: Run from the GitHub source archive of the selected revision
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,18 +33,36 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: ${{ matrix.node }}
+      - name: Extract the GitHub source archive for this revision
+        if: ${{ inputs.source_archive }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/tarball/$GITHUB_SHA" > source.tar.gz
+          mkdir "archive source"
+          tar -xzf source.tar.gz --strip-components=1 -C "archive source"
+          test ! -e "archive source/.git"
       - name: Print toolchain versions and run the core suite
+        working-directory: ${{ inputs.source_archive && 'archive source' || '.' }}
         run: |
           node --version
+          node src/contract-cli.ts --version
           node --test
       - name: Install the example Rust toolchain
         run: rustup toolchain install 1.94.0 --profile minimal
       - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
       - name: Install comparison tooling
+        working-directory: ${{ inputs.source_archive && 'archive source' || '.' }}
         run: pnpm --dir experiments/pilot-zod install --frozen-lockfile
       - name: Test isolated consumer projects
-        run: node --test examples/verification/verify.mts
+        working-directory: ${{ inputs.source_archive && 'archive source' || '.' }}
+        run: |
+          rustc --version
+          pnpm --version
+          node --test examples/verification/verify.mts
       - name: Test the TypeScript and Zod baseline comparison
+        working-directory: ${{ inputs.source_archive && 'archive source' || '.' }}
         run: pnpm --dir experiments/pilot-zod run verify
 
   verify:
