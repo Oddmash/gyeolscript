@@ -1,0 +1,7 @@
+contract Article {
+  title: string;
+  slug: string;
+}
+contract Catalog {
+  articles: Article[];
+}

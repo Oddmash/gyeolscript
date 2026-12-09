@@ -1,0 +1,9 @@
+{
+  "project": "library",
+  "matrix": {
+    "platforms": {
+      "linux-x64": [{ "name": "web" }, { "name": "worker", "profile": "production" }],
+      "macos-arm64": [{ "name": "desktop", "profile": "debug" }]
+    }
+  }
+}
