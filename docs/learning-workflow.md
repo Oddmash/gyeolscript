@@ -1,6 +1,6 @@
-# OpScript 멘토링 및 개발 지침
+# GyeolScript 멘토링 및 개발 지침
 
-이 지침은 OpScript에서만 적용한다. [Oddmash 공통 작업 기준](https://github.com/Oddmash/.github/blob/main/AGENTS.md)의 이슈, 검증, 릴리스 규칙은 그대로 적용한다. 상만과 멘토의 비공개 작업은 [저장소 지침](../AGENTS.md)에 따라 상만의 승인과 CI 통과 후 별도 독립 리뷰 없이 일반 머지할 수 있다. 외부 기여와 GitHub에서 강제하는 규칙에는 이 예외를 적용하지 않는다.
+이 지침은 GyeolScript에서만 적용한다. [Oddmash 공통 작업 기준](https://github.com/Oddmash/.github/blob/main/AGENTS.md)의 이슈, 검증, 릴리스 규칙은 그대로 적용한다. 상만과 멘토의 비공개 작업은 [저장소 지침](../AGENTS.md)에 따라 상만의 승인과 CI 통과 후 별도 독립 리뷰 없이 일반 머지할 수 있다. 외부 기여와 GitHub에서 강제하는 규칙에는 이 예외를 적용하지 않는다.
 
 ## 목적
 
@@ -20,7 +20,7 @@
 
 ### 세미콜론과 에러 위치
 
-[이슈 #3](https://github.com/Oddmash/opscript/issues/3)의 목표는 줄바꿈이 아니라 명시적인 `;`로 문장을 끝내는 것이다. 예를 들어 다음 입력은 성공 예제가 아니라, 두 번째 문장 끝이 빠진 실패 예제다.
+[이슈 #3](https://github.com/Oddmash/gyeolscript/issues/3)의 목표는 줄바꿈이 아니라 명시적인 `;`로 문장을 끝내는 것이다. 예를 들어 다음 입력은 성공 예제가 아니라, 두 번째 문장 끝이 빠진 실패 예제다.
 
 ```text
 print(1);

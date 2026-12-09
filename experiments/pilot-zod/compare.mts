@@ -41,7 +41,7 @@ test("P09: both source checks reject passing raw input to conversion", (t) => {
     start: { line: 1, column: 1 },
     end: { line: 1, column: 13 },
   });
-  t.diagnostic(`OpScript 1:1–1:13 | ${pilot.error.code}: ${pilot.error.message}`);
+  t.diagnostic(`GyeolScript 1:1–1:13 | ${pilot.error.code}: ${pilot.error.message}`);
 
   // Type-check the real bypass without an assertion or @ts-expect-error.
   const root = fileURLToPath(new URL(".", import.meta.url));
