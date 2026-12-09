@@ -64,3 +64,10 @@ node experiments/boundra-contract/compare.mts /path/to/baseline-boundra /path/to
 [Boundra 적용 PR](https://github.com/Oddmash/boundra/pull/294)은 생성된 Rust와 TypeScript 선언을 기존 빌드 입력으로 연결한다. `v0.2.0-dev`가 생성한 파일을 사용하고, 기존 검증기와 31개 필드의 비교를 유지한다. [Boundra CI](https://github.com/Oddmash/boundra/actions/runs/48235036412)
 
 `v1.0.0-rc.1`의 GitHub 소스 아카이브를 새로 내려받아 Node 24.12.0과 24.14.0에서 기본 테스트 35개를 각각 실행했다. RC에서 생성한 두 선언은 Boundra에 반영하는 파일과 바이트 단위로 일치했다. 이전 선언을 복원한 소비 프로젝트도 `pnpm verify-example`을 통과했다. [RC 검증](https://github.com/Oddmash/gyeolscript/actions/runs/48235376659)
+
+## 후보에서 적용과 복구 재검증
+
+`Boundra contract comparison`을 후보 리비전에서 실행한다. 비교 워크플로는 기존 병행 비교에 더해 다음 두 경로를 검증한다.
+
+- Boundra의 [실제 적용 커밋](https://github.com/Oddmash/boundra/commit/cfd32c6df2895b3cc2aecca15fefb22c09b11599)에서 `pnpm verify-example`을 실행한다. 같은 실행에서 후보의 생성 선언을 Boundra에 커밋된 두 파일과 바이트 단위로 비교하고, 실제 CLI의 정상·실패 결과를 대조한다.
+- 같은 적용 커밋에서 깨끗한 임시 작업본을 만든 뒤, 생성 선언을 도입한 [커밋](https://github.com/Oddmash/boundra/commit/43f96fc8d47753432e95f63746ed53bed26c6f1f)을 되돌린다. Rust·TypeScript 설정 소스와 비교 스크립트가 적용 전과 같은지 확인하고 `pnpm verify-example`을 다시 수행한다.
