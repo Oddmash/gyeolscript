@@ -6,7 +6,7 @@ include!("channel.generated.rs");
 #[derive(serde::Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Manifest {
-    release: Release,
+    release: String,
     channel: Channel,
 }
 
@@ -17,10 +17,15 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
     let channel = match manifest.channel {
         Channel::Canary => "preview",
         Channel::Stable => "approved",
+        Channel::_Self => "local",
     };
     println!(
-        "{}@{} {}",
-        manifest.release.service, manifest.release.version, channel
+        "{}@{} {} {}/{}",
+        manifest.release.service,
+        manifest.release.version,
+        channel,
+        manifest.release.r#type,
+        manifest.release._self
     );
     Ok(())
 }

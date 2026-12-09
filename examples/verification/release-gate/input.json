@@ -1,4 +1,4 @@
 {
-  "release": { "service": "docs", "version": "0.3.0" },
+  "release": { "service": "docs", "version": "0.3.0", "type": "documentation", "self": "docs-team" },
   "channel": "canary"
 }

@@ -1,7 +1,7 @@
 import type { Declaration } from "./parse-contract.ts";
 
 const rustKeywords = new Set([
-  "as", "async", "await", "become", "box", "break", "const", "continue", "crate",
+  "abstract", "as", "async", "await", "become", "box", "break", "const", "continue", "crate",
   "do", "dyn", "else", "enum", "extern", "false", "final", "fn", "for", "gen",
   "if", "impl", "in", "let", "loop", "macro", "match", "mod", "move", "mut",
   "override", "priv", "pub", "ref", "return", "self", "static", "struct", "super",
@@ -9,10 +9,16 @@ const rustKeywords = new Set([
   "virtual", "where", "while", "yield",
 ]);
 
-function rustMember(name: string): string {
+const reservedRawIdentifiers = new Set(["crate", "self", "super"]);
+
+function rustMember(name: string, stringType: string): string {
   const field = name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-  if (rustKeywords.has(field)) throw new Error(`Unsupported Rust field name "${name}".`);
-  return field;
+  if (!rustKeywords.has(field)) return `    ${field}: ${stringType},\n`;
+
+  // Contract identifiers never begin with an underscore, so this fallback
+  // cannot collide with an ordinary generated member.
+  const identifier = reservedRawIdentifiers.has(field) ? `_${field}` : `r#${field}`;
+  return `    #[serde(rename = ${JSON.stringify(name)})]\n    ${identifier}: ${stringType},\n`;
 }
 
 /**
@@ -33,9 +39,9 @@ export function emitContract(
     if (target === "typescript") {
       return `export type ${name} = ${values.map((value) => JSON.stringify(value)).join(" | ")};\n`;
     }
-    if (values.includes("self")) throw new Error('Unsupported Rust enum member "self".');
     const lowercase = values.every((value) => value === value.toLowerCase());
     const variants = values.map((value) => {
+      if (value === "self") return '    #[serde(rename = "self")]\n    _Self,\n';
       const rename = lowercase ? "" : `    #[serde(rename = ${JSON.stringify(value)})]\n`;
       return `${rename}    ${value.charAt(0).toUpperCase()}${value.slice(1)},\n`;
     }).join("");
@@ -54,7 +60,8 @@ export function emitContract(
     return `export interface ${name} {\n${fields}}\n`;
   }
 
+  const stringType = name === "String" ? "::std::string::String" : "String";
   const fields = declaration.fields
-    .map(({ name: field }) => `    ${rustMember(field.text)}: String,\n`).join("");
+    .map(({ name: field }) => rustMember(field.text, stringType)).join("");
   return `#[derive(Debug, ::serde::Deserialize)]\n#[serde(rename_all = "camelCase", deny_unknown_fields)]\nstruct ${name} {\n${fields}}\n`;
 }

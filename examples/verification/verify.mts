@@ -17,7 +17,7 @@ function command(cwd: string, executable: string, args: string[], status = 0) {
 }
 
 function project(t: TestContext, name: string): string {
-  const root = mkdtempSync(join(tmpdir(), `gyeolscript-${name}-`));
+  const root = mkdtempSync(join(tmpdir(), `gyeolscript ${name} `));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   cpSync(new URL(`./${name}/`, import.meta.url), root, { recursive: true });
   return root;
@@ -71,19 +71,23 @@ test("TypeScript content catalog builds against the generated type and produces 
 
 test("Rust release manifest compiles the record and enum and rejects invalid inputs in both readers", (t) => {
   const root = project(t, "release-gate");
-  emit(root, "release.gyeol", "Release", "rust", "src/release.generated.rs");
+  emit(root, "release.gyeol", "String", "rust", "src/release.generated.rs");
   emit(root, "release.gyeol", "Channel", "rust", "src/channel.generated.rs");
   command(root, "cargo", ["build", "--locked", "--target-dir", join(root, "target")]);
   const binary = join(root, "target", "debug", process.platform === "win32"
     ? "gyeol-example-release-gate.exe" : "gyeol-example-release-gate");
 
   check(root, "release.gyeol", "Manifest", "input.json");
-  assert.equal(command(root, binary, ["input.json"]).stdout, "docs@0.3.0 preview\n");
+  assert.equal(command(root, binary, ["input.json"]).stdout, "docs@0.3.0 preview documentation/docs-team\n");
 
   const manifest = JSON.parse(readFileSync(join(root, "input.json"), "utf8"));
   json(root, "stable.json", { ...manifest, channel: "stable" });
   check(root, "release.gyeol", "Manifest", "stable.json");
-  assert.equal(command(root, binary, ["stable.json"]).stdout, "docs@0.3.0 approved\n");
+  assert.equal(command(root, binary, ["stable.json"]).stdout, "docs@0.3.0 approved documentation/docs-team\n");
+
+  json(root, "self.json", { ...manifest, channel: "self" });
+  check(root, "release.gyeol", "Manifest", "self.json");
+  assert.equal(command(root, binary, ["self.json"]).stdout, "docs@0.3.0 local documentation/docs-team\n");
 
   const invalid: readonly [string, unknown, RegExp, RegExp][] = [
     ["channel.json", { ...manifest, channel: "nightly" }, /\$\.channel: Expected one of/, /unknown variant `nightly`/],

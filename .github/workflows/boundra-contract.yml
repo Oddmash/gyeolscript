@@ -19,6 +19,8 @@ permissions:
 
 env:
   BOUNDRA_REVISION: 60a2d5e7d33e6a7cd26c69a7b493cd8356c8d18a
+  BOUNDRA_MAIN_REVISION: cfd32c6df2895b3cc2aecca15fefb22c09b11599
+  BOUNDRA_ADOPTION_COMMIT: 43f96fc8d47753432e95f63746ed53bed26c6f1f
 
 jobs:
   compare:
@@ -48,3 +50,24 @@ jobs:
           done
       - name: Compare the actual Command Line Interface results
         run: node experiments/boundra-contract/compare.mts "$RUNNER_TEMP/boundra-baseline" "$RUNNER_TEMP/boundra-generated"
+      - name: Check out and verify the adopted Boundra build
+        run: |
+          baseline="$RUNNER_TEMP/boundra-baseline"
+          adopted="$RUNNER_TEMP/boundra-adopted"
+          git -C "$baseline" fetch --depth=1 https://github.com/Oddmash/boundra.git "$BOUNDRA_MAIN_REVISION"
+          git -C "$baseline" fetch --depth=2 https://github.com/Oddmash/boundra.git "$BOUNDRA_ADOPTION_COMMIT"
+          git -C "$baseline" worktree add --detach "$adopted" "$BOUNDRA_MAIN_REVISION"
+          test "$(git -C "$adopted" rev-parse HEAD)" = "$BOUNDRA_MAIN_REVISION"
+          pnpm --dir "$adopted" install --frozen-lockfile --ignore-scripts
+          pnpm --dir "$adopted" verify-example
+          node experiments/boundra-contract/compare.mts "$baseline" "$adopted" --adopted
+      - name: Verify rollback in a fresh Boundra worktree
+        run: |
+          baseline="$RUNNER_TEMP/boundra-baseline"
+          rollback="$RUNNER_TEMP/boundra-rollback"
+          git -C "$baseline" worktree add --detach "$rollback" "$BOUNDRA_MAIN_REVISION"
+          git -C "$rollback" revert --no-commit "$BOUNDRA_ADOPTION_COMMIT"
+          git -C "$rollback" diff --cached --exit-code "${BOUNDRA_ADOPTION_COMMIT}^" -- \
+            crates/core/src packages/config/src scripts/check-config-drift.mjs
+          pnpm --dir "$rollback" install --frozen-lockfile --ignore-scripts
+          pnpm --dir "$rollback" verify-example
