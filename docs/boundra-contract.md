@@ -58,3 +58,9 @@ node experiments/boundra-contract/compare.mts /path/to/baseline-boundra /path/to
 ```
 
 공개 Boundra 빌드에는 공개 설정에서 생성한 두 선언만 제공한다. 생성과 대조는 비공개 GyeolScript CI에서 수행할 수 있고, Boundra의 기존 빌드는 결과 파일로 계속 실행한다.
+
+## 적용 검증
+
+[Boundra 적용 PR](https://github.com/Oddmash/boundra/pull/294)은 생성된 Rust와 TypeScript 선언을 기존 빌드 입력으로 연결한다. `v0.2.0-dev`가 생성한 파일을 사용하고, 기존 검증기와 31개 필드의 비교를 유지한다. [Boundra CI](https://github.com/Oddmash/boundra/actions/runs/48235036412)
+
+`v1.0.0-rc.1`의 GitHub 소스 아카이브를 새로 내려받아 Node 24.12.0과 24.14.0에서 기본 테스트 35개를 각각 실행했다. RC에서 생성한 두 선언은 Boundra에 반영하는 파일과 바이트 단위로 일치했다. 이전 선언을 복원한 소비 프로젝트도 `pnpm verify-example`을 통과했다. [RC 검증](https://github.com/Oddmash/gyeolscript/actions/runs/48235376659)
