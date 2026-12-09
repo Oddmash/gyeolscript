@@ -1,0 +1,12 @@
+enum Channel {
+  canary;
+  stable;
+}
+contract Release {
+  service: string;
+  version: string;
+}
+contract Manifest {
+  release: Release;
+  channel: Channel;
+}

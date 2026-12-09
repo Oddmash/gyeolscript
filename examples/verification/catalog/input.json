@@ -1,0 +1,6 @@
+{
+  "articles": [
+    { "title": "키보드 포커스", "slug": "keyboard-focus" },
+    { "title": "접근성", "slug": "accessibility" }
+  ]
+}
