@@ -19,5 +19,10 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
+          node-version: 24.12.0
+      - name: Test the minimum supported Node version
+        run: node --test
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
           node-version: 24
       - run: node --test

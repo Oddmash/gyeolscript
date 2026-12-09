@@ -13,17 +13,23 @@ function replaceBlock(source: string, pattern: RegExp, replacement: string): str
   return source.replace(pattern, () => replacement.trimEnd());
 }
 
-/** Renders the existing declaration slots without changing Boundra's readers or validators. */
-export function renderBoundraDeclarations(schema: string, rust: string, ts: string) {
+/** Generates the two declaration pairs from the same checked source. */
+export function compileBoundraBlocks(schema: string) {
   const contracts = checkContract(parseContract(schema));
   const exception = contracts.get("RuleException");
   const severity = contracts.get("RuleSeverity");
   if (!exception || !severity) throw new Error("The Boundra schema must define RuleException and RuleSeverity.");
-  const rustException = emitContract(exception, "rust", "RawRuleException");
-  const rustSeverity = emitContract(severity, "rust", "RuleSeverity");
-  const tsException = emitContract(exception, "typescript", "BoundraRuleException");
-  const tsSeverity = emitContract(severity, "typescript", "BoundraRuleSeverity");
+  return {
+    rustException: emitContract(exception, "rust", "RawRuleException"),
+    rustSeverity: emitContract(severity, "rust", "RuleSeverity"),
+    tsException: emitContract(exception, "typescript", "BoundraRuleException"),
+    tsSeverity: emitContract(severity, "typescript", "BoundraRuleSeverity"),
+  };
+}
 
+/** Renders the existing declaration slots without changing Boundra's readers or validators. */
+export function renderBoundraDeclarations(schema: string, rust: string, ts: string) {
+  const { rustException, rustSeverity, tsException, tsSeverity } = compileBoundraBlocks(schema);
   let native = replaceBlock(rust,
     /#\[derive\(Debug, (?:Deserialize|::serde::Deserialize)\)\]\n#\[serde\(rename_all = "camelCase", deny_unknown_fields\)\]\nstruct RawRuleException \{[^}]*\}/g,
     rustException);

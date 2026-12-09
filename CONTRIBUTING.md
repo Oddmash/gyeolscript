@@ -1,6 +1,6 @@
 # Working on GyeolScript
 
-Use Node.js 24. The first slice uses native TypeScript stripping and has no dependencies.
+Use Node.js 24.12.0 or newer. The first slice uses native TypeScript stripping and has no dependencies.
 
 ```sh
 node src/cli.ts run examples/arithmetic.gyeol

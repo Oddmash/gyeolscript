@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -86,6 +86,19 @@ test("the contract CLI checks source before reading JSON and reserves stdout for
     assert.equal(invalid.status, 1);
     assert.equal(invalid.stdout, "");
     assert.match(invalid.stderr, /\$\.checkBoundaries\.additionalRules: Expected array, received null/);
+    writeFileSync(data, '{"checkBoundaries":[}');
+    const malformed = run("check", schema, "OptInRules", data, "checkBoundaries");
+    assert.equal(malformed.status, 1);
+    assert.equal(malformed.stdout, "");
+    assert.match(malformed.stderr, /\[invalid_json\] Input is not valid JSON/);
+
+    const help = run("--help");
+    assert.equal(help.status, 0);
+    assert.equal(help.stderr, "");
+    assert.match(help.stdout, /contract-cli\.ts check/);
+    const manifest = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
+    assert.equal(run("--version").stdout, `${manifest.version}\n`);
+
     const emitted = run("emit", schema, "RuleSeverity", "typescript");
     assert.equal(emitted.status, 0);
     assert.equal(emitted.stdout, 'export type RuleSeverity = "error" | "warning";\n');
