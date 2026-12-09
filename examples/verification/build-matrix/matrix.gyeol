@@ -1,0 +1,11 @@
+enum Profile {
+  debug;
+  production;
+}
+contract Target {
+  name: string;
+  profile?: Profile;
+}
+contract Matrix {
+  platforms: map<Target[]>;
+}

@@ -26,3 +26,10 @@ jobs:
         with:
           node-version: 24
       - run: node --test
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - name: Install comparison tooling
+        run: pnpm --dir experiments/pilot-zod install --frozen-lockfile
+      - name: Test isolated consumer projects
+        run: node --test examples/verification/verify.mts
+      - name: Test the TypeScript and Zod baseline comparison
+        run: pnpm --dir experiments/pilot-zod run verify
