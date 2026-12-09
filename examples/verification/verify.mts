@@ -78,12 +78,16 @@ test("Rust release manifest compiles the record and enum and rejects invalid inp
     ? "gyeol-example-release-gate.exe" : "gyeol-example-release-gate");
 
   check(root, "release.gyeol", "Manifest", "input.json");
-  assert.equal(command(root, binary, ["input.json"]).stdout, "docs@0.3.0 preview\n");
+  assert.equal(command(root, binary, ["input.json"]).stdout, "docs@0.3.0 preview documentation/docs-team\n");
 
   const manifest = JSON.parse(readFileSync(join(root, "input.json"), "utf8"));
   json(root, "stable.json", { ...manifest, channel: "stable" });
   check(root, "release.gyeol", "Manifest", "stable.json");
-  assert.equal(command(root, binary, ["stable.json"]).stdout, "docs@0.3.0 approved\n");
+  assert.equal(command(root, binary, ["stable.json"]).stdout, "docs@0.3.0 approved documentation/docs-team\n");
+
+  json(root, "self.json", { ...manifest, channel: "self" });
+  check(root, "release.gyeol", "Manifest", "self.json");
+  assert.equal(command(root, binary, ["self.json"]).stdout, "docs@0.3.0 local documentation/docs-team\n");
 
   const invalid: readonly [string, unknown, RegExp, RegExp][] = [
     ["channel.json", { ...manifest, channel: "nightly" }, /\$\.channel: Expected one of/, /unknown variant `nightly`/],
