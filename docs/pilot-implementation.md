@@ -1,4 +1,4 @@
-# OpScript 파일럿 구현 인계
+# GyeolScript 파일럿 구현 인계
 
 이 문서는 파일럿을 처음부터 비교 검증까지 수행하는 목표의 작업 순서다. 각 단계는 검증 지점이며, 구현이나 승인 상태는 실제 저장소와 PR에서 확인한다. [저장소 지침](../AGENTS.md), [학습 흐름](learning-workflow.md), [현재 문법](syntax-v0.1.md), [수용 기준](first-use-case.md), [설계 경계](pilot-architecture.md) 순서로 확인한다.
 
@@ -17,7 +17,7 @@ P1, P2, P3을 순서대로 진행한다. 각 단계에서 테스트와 문서를
 - [x] 잘못된 입력에서 카드 변환이 호출되지 않는지 확인한다. 숫자 문자열 변환, 값 기본화, 부분 출력이 없어야 한다.
 - [x] `node --test`로 기존 산술과 새 케이스를 검증한다. 이 단계에서 문법, 기존 CLI, 비교용 의존성, 여백 저장소는 변경하지 않는다.
 
-P1은 `src/pilot/run-article-pilot.ts`의 Node 내부 함수로 실행한다. 검증기만 확인하려면 `src/pilot/validate-articles.ts`의 `validateArticles`에 디코딩한 값을 넘긴다. `fixtures/pilot/`의 P01~P08 입력은 `node --test src/pilot/run-article-pilot.test.ts`로 검증한다. P06은 `null`과 배열을 각각 검사하며, P08 파일은 디코딩 실패를 검증하기 위해 의도적으로 올바르지 않은 JSON이다. 이 실행 경로는 OpScript 소스나 CLI를 추가하지 않는다.
+P1은 `src/pilot/run-article-pilot.ts`의 Node 내부 함수로 실행한다. 검증기만 확인하려면 `src/pilot/validate-articles.ts`의 `validateArticles`에 디코딩한 값을 넘긴다. `fixtures/pilot/`의 P01~P08 입력은 `node --test src/pilot/run-article-pilot.test.ts`로 검증한다. P06은 `null`과 배열을 각각 검사하며, P08 파일은 디코딩 실패를 검증하기 위해 의도적으로 올바르지 않은 JSON이다. 이 실행 경로는 GyeolScript 소스나 CLI를 추가하지 않는다.
 
 ## P2. 검증 전·후를 구분하는 언어 슬라이스
 
@@ -30,7 +30,7 @@ P1은 `src/pilot/run-article-pilot.ts`의 Node 내부 함수로 실행한다. �
 
 ## P3. 기준선 비교와 도입 판단
 
-- [x] 같은 fixture와 출력 계약을 TS + Zod 구현에 적용한다. 비교 코드는 검증 실험으로 분리하고 OpScript의 필수 의존성으로 만들지 않는다.
+- [x] 같은 fixture와 출력 계약을 TS + Zod 구현에 적용한다. 비교 코드는 검증 실험으로 분리하고 GyeolScript의 필수 의존성으로 만들지 않는다.
 - [x] 비교 문서에 검증 결과, 실제 메시지와 위치, 수정한 파일, 필요한 도구, 알려진 한계를 남긴다. 비교하지 않은 항목은 비교하지 않았다고 적는다.
 - [x] [도입 조건](first-use-case.md)을 검토한다. 결과가 미달이면 도입 보류의 근거를 남긴다.
 - 도입을 결정한 경우의 별도 적용 작업은 이번 결과에 해당하지 않는다. 실제 프로젝트에 도입하지 않는다.
@@ -56,7 +56,7 @@ P1은 `src/pilot/run-article-pilot.ts`의 Node 내부 함수로 실행한다. �
 
 ## Codex 목표에 붙여넣을 요청
 
-> Oddmash/opscript에서 외부 글 목록 검증 파일럿을 P1부터 P3까지 완료해줘. 저장소 AGENTS.md와 docs/first-use-case.md, docs/pilot-architecture.md, docs/pilot-implementation.md를 읽고 최신 develop, 열린 이슈, PR, 작업 충돌을 먼저 확인해줘. 문서 업데이트가 기본 브랜치에 아직 없다면 docs/continuous-pilot-goal 브랜치의 인계 문서를 참고해줘.
+> Oddmash/gyeolscript에서 외부 글 목록 검증 파일럿을 P1부터 P3까지 완료해줘. 저장소 AGENTS.md와 docs/first-use-case.md, docs/pilot-architecture.md, docs/pilot-implementation.md를 읽고 최신 develop, 열린 이슈, PR, 작업 충돌을 먼저 확인해줘. 문서 업데이트가 기본 브랜치에 아직 없다면 docs/continuous-pilot-goal 브랜치의 인계 문서를 참고해줘.
 >
 > 각 단계에서 구현·테스트·문서를 완성한 뒤 계속 진행해줘. P1이나 PR 생성에서 멈추지 말고, P01~P10과 기존 산술 테스트, TS + Zod 비교 결과가 준비될 때까지 진행해줘. 파일럿 안의 되돌리기 쉬운 문법·구현 결정은 성공·실패 예제와 근거를 먼저 남긴 뒤 적용해줘. 제품 범위나 공개 계약을 바꾸는 결정, 권한 문제, 해결할 수 없는 필수 검증은 구체적으로 알려주고 독립적으로 진행 가능한 작업은 계속해줘.
 >

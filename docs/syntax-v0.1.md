@@ -1,9 +1,9 @@
-# OpScript 0.1 syntax
+# GyeolScript 0.1 syntax
 
 Run the checked-in example from the repository root with Node.js 24.
 
 ```sh
-node src/cli.ts run examples/arithmetic.ops
+node src/cli.ts run examples/arithmetic.gyeol
 ```
 
 It prints `7`. A file can contain one or more `print` statements. Each statement prints one number on its own line.
@@ -26,7 +26,7 @@ primary   = integer | "(", sum, ")" ;
 integer   = digit, { digit } ;
 ```
 
-- Integer literals use ASCII digits `0` through `9`. OpScript uses JavaScript `Number` arithmetic and does not guarantee exact results outside the safe-integer range.
+- Integer literals use ASCII digits `0` through `9`. GyeolScript uses JavaScript `Number` arithmetic and does not guarantee exact results outside the safe-integer range.
 - Multiplication binds more tightly than addition. Operators at each precedence level group left to right. Parentheses override that order.
 - Spaces, tabs, and line breaks can separate tokens. A line break does not replace a semicolon. Empty and whitespace-only files are rejected.
 
