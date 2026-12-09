@@ -5,22 +5,33 @@ import { ContractSourceError, parseContract } from "./contracts/parse-contract.t
 import { formatContractPath, validateContract } from "./contracts/validate-contract.ts";
 import { decodeJson } from "./pilot/decode-json.ts";
 
-function usage(): number {
-  console.error([
+function usage(): string {
+  return [
     "Usage:",
     "  node src/contract-cli.ts check <contract.gyeol> <Type> <input.json> [<root-field>]",
     "  node src/contract-cli.ts emit <contract.gyeol> <Type> <typescript|rust> [<output-name>]",
-  ].join("\n"));
-  return 2;
+  ].join("\n");
 }
 
 function run(args: string[]): number {
+  if (args.length === 1 && args[0] === "--help") {
+    console.log(usage());
+    return 0;
+  }
+  if (args.length === 1 && args[0] === "--version") {
+    const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+    console.log(manifest.version);
+    return 0;
+  }
   const [command, schema, type, argument, option] = args;
   if (
     args.length < 4 || args.length > 5 ||
     (command !== "check" && command !== "emit") ||
     (command === "emit" && argument !== "typescript" && argument !== "rust")
-  ) return usage();
+  ) {
+    console.error(usage());
+    return 2;
+  }
 
   try {
     const declarations = checkContract(parseContract(readFileSync(schema, "utf8")));
