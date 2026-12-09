@@ -17,7 +17,7 @@ function command(cwd: string, executable: string, args: string[], status = 0) {
 }
 
 function project(t: TestContext, name: string): string {
-  const root = mkdtempSync(join(tmpdir(), `gyeolscript-${name}-`));
+  const root = mkdtempSync(join(tmpdir(), `gyeolscript ${name} `));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   cpSync(new URL(`./${name}/`, import.meta.url), root, { recursive: true });
   return root;
