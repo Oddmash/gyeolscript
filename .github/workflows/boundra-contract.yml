@@ -1,0 +1,50 @@
+name: Boundra contract comparison
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, reopened, synchronize, ready_for_review]
+    paths:
+      - '.github/workflows/boundra-contract.yml'
+      - 'src/contract-cli.ts'
+      - 'src/contracts/**'
+      - 'src/pilot/decode-json.ts'
+      - 'fixtures/boundra/**'
+      - 'experiments/boundra-contract/**'
+      - 'package.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BOUNDRA_REVISION: 60a2d5e7d33e6a7cd26c69a7b493cd8356c8d18a
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@f40ffcd9367d9f12939873eb1018b921a783ffaa
+      - name: Check out both copies at the audited Boundra revision
+        run: |
+          git init "$RUNNER_TEMP/boundra-baseline"
+          git -C "$RUNNER_TEMP/boundra-baseline" fetch --depth=1 https://github.com/Oddmash/boundra.git "$BOUNDRA_REVISION"
+          git -C "$RUNNER_TEMP/boundra-baseline" checkout --detach FETCH_HEAD
+          test "$(git -C "$RUNNER_TEMP/boundra-baseline" rev-parse HEAD)" = "$BOUNDRA_REVISION"
+          git -C "$RUNNER_TEMP/boundra-baseline" worktree add --detach "$RUNNER_TEMP/boundra-generated" "$BOUNDRA_REVISION"
+          node experiments/boundra-contract/generate.mts "$RUNNER_TEMP/boundra-generated"
+      - name: Run the existing Boundra pipeline for both variants
+        run: |
+          for checkout in "$RUNNER_TEMP/boundra-baseline" "$RUNNER_TEMP/boundra-generated"; do
+            pnpm --dir "$checkout" install --frozen-lockfile --ignore-scripts
+            pnpm --dir "$checkout" verify-example
+          done
+      - name: Compare the actual Command Line Interface results
+        run: node experiments/boundra-contract/compare.mts "$RUNNER_TEMP/boundra-baseline" "$RUNNER_TEMP/boundra-generated"

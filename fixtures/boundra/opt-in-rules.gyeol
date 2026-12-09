@@ -1,0 +1,17 @@
+contract RuleException {
+  rule: string;
+  sourceFile: string;
+  importPath: string;
+  reason: string;
+}
+
+enum RuleSeverity {
+  error;
+  warning;
+}
+
+contract OptInRules open {
+  additionalRules?: string[];
+  additionalRuleSeverity?: map<RuleSeverity>;
+  additionalRuleExceptions?: RuleException[];
+}
