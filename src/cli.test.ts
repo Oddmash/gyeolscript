@@ -8,7 +8,9 @@ import { fileURLToPath } from "node:url";
 
 const cli = fileURLToPath(new URL("./cli.ts", import.meta.url));
 const example = fileURLToPath(new URL("../examples/arithmetic.ops", import.meta.url));
-const run = (file: string) => spawnSync(process.execPath, [cli, "run", file], { encoding: "utf8" });
+const runCli = (...args: string[]) =>
+  spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+const run = (file: string) => runCli("run", file);
 
 const runSource = (source: string) => {
   const dir = mkdtempSync(join(tmpdir(), "opscript-"));
@@ -92,4 +94,42 @@ test("reports the lexical error when it occurs first", () => {
   assert.equal(result.stdout, "");
   assert.match(result.stderr, /test\.ops:1:7: Unexpected character "@"/);
   assert.doesNotMatch(result.stderr, /Expected ';'/);
+});
+
+test("invalid invocations show the checkout command without producing output", () => {
+  for (const args of [[], ["run"], ["check", example], ["run", example, "extra"]]) {
+    const result = runCli(...args);
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.equal(result.stderr, "Usage: node src/cli.ts run <file.ops>\n");
+  }
+});
+
+test("a missing file exits nonzero without a source diagnostic or output", () => {
+  const dir = mkdtempSync(join(tmpdir(), "opscript-"));
+  try {
+    const result = run(join(dir, "missing.ops"));
+    assert.equal(result.status, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /ENOENT.*missing\.ops/);
+    assert.doesNotMatch(result.stderr, /missing\.ops:\d+:\d+:/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("blank source requires a print statement", () => {
+  const result = runSource("  \n\t");
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /test\.ops:2:2: Expected "print"\./);
+});
+
+test("a later parse error reports the exact position and suppresses earlier output", () => {
+  const result = runSource("print(7);\n\tprint(1 + );");
+  assert.equal(result.status, 1);
+  assert.equal(result.stdout, "");
+  const [header, ...details] = result.stderr.trimEnd().split("\n");
+  assert.match(header, /test\.ops:2:12: Expected a number or a parenthesized expression\.$/);
+  assert.deepEqual(details, ["2 | \tprint(1 + );", "  | \t          ^"]);
 });
