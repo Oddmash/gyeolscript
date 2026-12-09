@@ -71,7 +71,7 @@ test("TypeScript content catalog builds against the generated type and produces 
 
 test("Rust release manifest compiles the record and enum and rejects invalid inputs in both readers", (t) => {
   const root = project(t, "release-gate");
-  emit(root, "release.gyeol", "Release", "rust", "src/release.generated.rs");
+  emit(root, "release.gyeol", "String", "rust", "src/release.generated.rs");
   emit(root, "release.gyeol", "Channel", "rust", "src/channel.generated.rs");
   command(root, "cargo", ["build", "--locked", "--target-dir", join(root, "target")]);
   const binary = join(root, "target", "debug", process.platform === "win32"

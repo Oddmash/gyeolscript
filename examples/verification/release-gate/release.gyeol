@@ -3,13 +3,13 @@ enum Channel {
   stable;
   self;
 }
-contract Release {
+contract String {
   service: string;
   version: string;
   type: string;
   self: string;
 }
 contract Manifest {
-  release: Release;
+  release: String;
   channel: Channel;
 }

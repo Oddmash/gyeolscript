@@ -11,14 +11,14 @@ const rustKeywords = new Set([
 
 const reservedRawIdentifiers = new Set(["crate", "self", "super"]);
 
-function rustMember(name: string): string {
+function rustMember(name: string, stringType: string): string {
   const field = name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
-  if (!rustKeywords.has(field)) return `    ${field}: String,\n`;
+  if (!rustKeywords.has(field)) return `    ${field}: ${stringType},\n`;
 
   // Contract identifiers never begin with an underscore, so this fallback
   // cannot collide with an ordinary generated member.
   const identifier = reservedRawIdentifiers.has(field) ? `_${field}` : `r#${field}`;
-  return `    #[serde(rename = ${JSON.stringify(name)})]\n    ${identifier}: String,\n`;
+  return `    #[serde(rename = ${JSON.stringify(name)})]\n    ${identifier}: ${stringType},\n`;
 }
 
 /**
@@ -60,7 +60,8 @@ export function emitContract(
     return `export interface ${name} {\n${fields}}\n`;
   }
 
+  const stringType = name === "String" ? "::std::string::String" : "String";
   const fields = declaration.fields
-    .map(({ name: field }) => rustMember(field.text)).join("");
+    .map(({ name: field }) => rustMember(field.text, stringType)).join("");
   return `#[derive(Debug, ::serde::Deserialize)]\n#[serde(rename_all = "camelCase", deny_unknown_fields)]\nstruct ${name} {\n${fields}}\n`;
 }
