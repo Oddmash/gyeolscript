@@ -22,10 +22,39 @@ contract OptInRules open {
 
 `reason: string`에서 세미콜론이 빠지면 파서 오류다. `reason: Missing;`처럼 선언되지 않은 이름을 참조하면 정적 오류다. 둘 다 설정 데이터나 출력 처리 전에 실패한다. `null`은 생략과 다르며, 존재하는 필드의 값은 선언한 타입과 일치해야 한다.
 
-지원할 타입은 문자열, 문자열 열거형, 레코드, 배열, 문자열 키 사전이다. 선택 필드와 열린 레코드는 실행 중 검사에 쓰인다. Rust 선언 출력은 이번 비교에 필요한 닫힌 레코드와 열거형부터 지원한다. GyeolScript를 공개하지 않고도 소비자가 기존 Rust와 TypeScript 빌드에서 생성된 선언을 사용할 수 있게 한다.
+지원할 타입은 문자열, 문자열 열거형, 레코드, 배열, 문자열 키 사전이다. 선택 필드와 열린 레코드는 실행 중 검사에 쓰인다. Rust와 TypeScript 선언 출력은 이번 비교에 필요한 필수 문자열 전용 닫힌 레코드와 열거형을 지원한다. GyeolScript를 공개하지 않고도 소비자가 기존 Rust와 TypeScript 빌드에서 생성된 선언을 사용할 수 있게 한다.
 
 ## 비교 기준
 
 - 기존 CLI가 받는 정상 입력과 거절하는 형식 오류를 같은 fixture로 확인한다.
 - Rust와 TypeScript에서 생성한 예외 선언이 현재 선언과 같은 동작을 하는지 정상·실패 입력으로 검증한다.
 - #225 또는 #238의 계약 변경을 재현하고, 바꾸는 선언 수와 검증 경로를 비교한다. 문서 및 동작 변경 비용과 생성 도구 유지 비용을 함께 기록한다.
+
+## 확인한 결과
+
+두 체크아웃을 같은 Boundra 리비전에서 만들고, 한쪽에서만 예외 레코드와 심각도 선언을 GyeolScript로 생성했다. 두 경로 모두 Node 24.14.0, pnpm 11.25.0, Cargo 1.94.0의 `pnpm verify-example`을 통과했다. 여기에는 31개 필드의 Rust·TypeScript 비교와 Rust 워크스페이스 테스트가 포함된다.
+
+| 입력 | 기존 Boundra와 생성 선언을 쓰는 Boundra | GyeolScript 사전 검사 |
+| --- | --- | --- |
+| 실제 conformance fixture | 두 경로 모두 성공. 구조화된 CLI 결과 동일 | 성공 |
+| 실제 수정 이력의 `additionalRules: null` | 두 경로 모두 종료 코드 2. `checkBoundaries.additionalRules`와 1행 42열을 반환 | `$.checkBoundaries.additionalRules: Expected array, received null.` |
+| 실제 예외 fixture에서 `reason` 누락 | 두 경로 모두 종료 코드 2. 배열 필드 이름과 `missing field reason`을 반환 | `$.checkBoundaries.additionalRuleExceptions[0].reason: Missing required field.` |
+
+#238의 **심각도 값 선언 부분**을 재현했다. 기존 PR은 Rust 열거형, TypeScript 합집합, 비교 스크립트를 함께 변경했다. 현재의 생성 구조에서는 스키마의 `warning;` 한 줄이 양쪽 선언을 재생성한다. 실제 #238의 런타임 출력 처리, 호출부, 문서 변경은 그대로 필요하다. 생성 슬롯 연결은 일회성 비용이고, 이후 선언 변경에는 비공개 생성 도구를 실행하는 단계가 든다.
+
+이 결과로 Boundra 적용을 검토할 근거가 생겼다. 설정의 기본값, 경로 정책 및 규칙의 유효성은 기존 Boundra 구현이 판단한다. GyeolScript의 사전 검사는 표준 JSON과 선언으로 표현한 구조에 한정되며 JSONC와 규칙 적용 결과는 비교 범위에서 제외했다.
+
+## 재현
+
+같은 Boundra 리비전에서 체크아웃 두 개를 만든다. `generate.mts`는 두 번째 체크아웃에서 두 파일을 다시 쓰므로 임시 작업본을 넘긴다.
+
+```sh
+node experiments/boundra-contract/generate.mts /path/to/generated-boundra
+pnpm --dir /path/to/baseline-boundra install --frozen-lockfile --ignore-scripts
+pnpm --dir /path/to/generated-boundra install --frozen-lockfile --ignore-scripts
+pnpm --dir /path/to/baseline-boundra verify-example
+pnpm --dir /path/to/generated-boundra verify-example
+node experiments/boundra-contract/compare.mts /path/to/baseline-boundra /path/to/generated-boundra
+```
+
+공개 Boundra 빌드에는 공개 설정에서 생성한 두 선언만 제공한다. 생성과 대조는 비공개 GyeolScript CI에서 수행할 수 있고, Boundra의 기존 빌드는 결과 파일로 계속 실행한다.
