@@ -2,13 +2,13 @@
 
 성공 예제
 
-```ops
+```gyeol
 cards(validate(input));
 ```
 
 실패 예제
 
-```ops
+```gyeol
 cards(input);
 ```
 
