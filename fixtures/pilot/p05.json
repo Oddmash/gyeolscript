@@ -1,0 +1,7 @@
+{
+  "articles": [
+    { "title": "포커스 링", "url": "/accessibility/focus-ring" },
+    { "title": "탭 순서", "url": "/accessibility/tab-order" },
+    { "title": 42, "url": "/accessibility/skip-link" }
+  ]
+}
