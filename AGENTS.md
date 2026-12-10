@@ -8,3 +8,5 @@ GyeolScript is a private mentoring repository. For internal changes made by the 
 - Keep diagnostic positions 1-based and preserve source spans when adding syntax.
 - Do not expand the language grammar without a decision and behavior tests. Record learning checkpoints before implementing undecided language semantics.
 - Keep the initial repository private. Publication and licensing are separate decisions.
+
+- Follow [the architecture boundaries](docs/architecture.md) before expanding the compiler or adding adapters, and [the release policy](docs/release-policy.md) for tags, artifacts, and publication.
