@@ -67,6 +67,14 @@ test("TypeScript content catalog builds against the generated type and produces 
     'import type { Article } from "./article.generated.ts";\nconst article: Article = { title: "Wrong", slug: 42 };\n');
   const wrongType = command(root, process.execPath, [...flags, "--pretty", "false", "invalid-consumer.ts"], 2);
   assert.match(wrongType.stdout, /invalid-consumer.*TS2322: Type 'number' is not assignable to type 'string'/);
+
+  json(root, "missing.json", { articles: [{ title: "Missing slug" }] });
+  check(root, "catalog.gyeol", "Catalog", "missing.json", undefined,
+    /\$\.articles\[0\]\.slug: Missing required field/);
+  writeFileSync(join(root, "missing-consumer.ts"),
+    'import type { Article } from "./article.generated.ts";\nconst article: Article = { title: "Missing slug" };\n');
+  const missingField = command(root, process.execPath, [...flags, "--pretty", "false", "missing-consumer.ts"], 2);
+  assert.match(missingField.stdout, /missing-consumer.*TS2741: Property 'slug' is missing/);
 });
 
 test("Rust release manifest compiles the record and enum and rejects invalid inputs in both readers", (t) => {
@@ -92,6 +100,8 @@ test("Rust release manifest compiles the record and enum and rejects invalid inp
   const invalid: readonly [string, unknown, RegExp, RegExp][] = [
     ["channel.json", { ...manifest, channel: "nightly" }, /\$\.channel: Expected one of/, /unknown variant `nightly`/],
     ["version.json", { ...manifest, release: { service: "docs" } }, /\$\.release\.version: Missing required field/, /missing field `version`/],
+    ["wrong-version.json", { ...manifest, release: { ...manifest.release, version: 42 } },
+      /\$\.release\.version: Expected string, received number/, /invalid type: integer .* expected a string/],
     ["extension.json", { ...manifest, release: { ...manifest.release, extra: "no" } }, /\$\.release\.extra: Unknown field/, /unknown field `extra`/],
   ];
   for (const [file, value, gyeolError, rustError] of invalid) {
