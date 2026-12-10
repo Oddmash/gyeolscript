@@ -13,7 +13,9 @@ pnpm --dir experiments/pilot-zod install --frozen-lockfile
 pnpm --dir experiments/pilot-zod run verify
 ```
 
-루트 Node 테스트는 31개 통과(산술 14개, P1 13개, P2 4개)했고 산술 예제는 `7`을 출력했다. 별도 비교 프로젝트는 TypeScript 5.9.3으로 양성 경로를 검사하고 Zod 4.6.7로 런타임 비교 테스트 11개를 통과했다. 비교 테스트 안에서 P09의 음성 TypeScript 파일을 별도 `tsc --noEmit` 실행으로 검사한다. 예상 오류로 실패해야 그 테스트가 통과한다. GyeolScript 루트에 Zod나 TypeScript 의존성을 추가하지 않았다.
+최초 파일럿 비교에서 루트 Node 테스트는 31개 통과(산술 14개, P1 13개, P2 4개)했고 산술 예제는 `7`을 출력했다. 별도 비교 프로젝트는 TypeScript 5.9.3으로 양성 경로를 검사하고 Zod 4.6.7로 런타임 비교 테스트 11개를 통과했다. 비교 테스트 안에서 P09의 음성 TypeScript 파일을 별도 `tsc --noEmit` 실행으로 검사한다. 예상 오류로 실패해야 그 테스트가 통과한다. GyeolScript 루트에 Zod나 TypeScript 의존성을 추가하지 않았다.
+
+비교 테스트는 반환값뿐 아니라 양쪽 경로의 검증·변환 호출도 직접 검사한다. P08은 양쪽 검증기를 호출하지 않고, P09는 GyeolScript 평가기·검증기·변환기를 호출하지 않는다. P10은 성공 시 변환기에 전달된 값까지 비교하고, 필드 오류나 잘못된 JSON에서 양쪽 변환 호출이 0회인지 확인한다.
 
 ## 실제 결과
 
