@@ -15,5 +15,6 @@ node src/contract-cli.ts emit fixtures/boundra/opt-in-rules.gyeol RuleException 
 - [Arithmetic syntax](docs/syntax-v0.1.md)
 - [Contributor commands](CONTRIBUTING.md)
 - [Release readiness and next work](docs/next-steps.md)
+- [Pinned candidate and consumer compatibility](docs/consumer-compatibility.md)
 
 The [article pilot](docs/first-use-case.md) records an earlier experiment and the conditions for downstream adoption.
