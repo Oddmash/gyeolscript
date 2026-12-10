@@ -3,8 +3,10 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { evaluatePilotSource } from "../../src/pilot-language/evaluate-pilot-source.ts";
 import { runPilotSource } from "../../src/pilot-language/run-pilot-source.ts";
-import { formatDataPath } from "../../src/pilot/validate-articles.ts";
+import { toArticleCards } from "../../src/pilot/to-article-cards.ts";
+import { formatDataPath, validateArticles } from "../../src/pilot/validate-articles.ts";
 import { inputSchema, runBaseline, toCards } from "./baseline.ts";
 
 const readFixture = (name: string) =>
@@ -17,11 +19,20 @@ for (const name of fixtureNames) {
     const text = readFixture(name);
     const convert = t.mock.fn(toCards);
     const check = t.mock.fn((input: unknown) => inputSchema.safeParse(input));
-    const pilot = runPilotSource(checkedSource, text);
+    const validate = t.mock.fn(validateArticles);
+    const convertPilot = t.mock.fn(toArticleCards);
+    const pilot = runPilotSource(checkedSource, text, { validate, convert: convertPilot });
 
     assert.deepEqual(runBaseline(text, { check, convert }), pilot);
-    assert.equal(convert.mock.callCount(), pilot.ok ? 1 : 0);
-    assert.equal(check.mock.callCount(), name === "p08" ? 0 : 1);
+    const conversionCount = pilot.ok ? 1 : 0;
+    const validationCount = name === "p08" ? 0 : 1;
+    assert.equal(convert.mock.callCount(), conversionCount);
+    assert.equal(convertPilot.mock.callCount(), conversionCount);
+    assert.equal(check.mock.callCount(), validationCount);
+    assert.equal(validate.mock.callCount(), validationCount);
+    if (pilot.ok) {
+      assert.deepEqual(convertPilot.mock.calls[0].arguments, convert.mock.calls[0].arguments);
+    }
 
     if (!pilot.ok && pilot.error.stage === "data") {
       const native = check.mock.calls[0].result;
@@ -35,7 +46,13 @@ for (const name of fixtureNames) {
 }
 
 test("P09: both source checks reject passing raw input to conversion", (t) => {
-  const pilot = runPilotSource("cards(input);", readFixture("p08"));
+  const evaluate = t.mock.fn(evaluatePilotSource);
+  const validate = t.mock.fn(validateArticles);
+  const convert = t.mock.fn(toArticleCards);
+  const pilot = runPilotSource("cards(input);", readFixture("p08"), { evaluate, validate, convert });
+  assert.equal(evaluate.mock.callCount(), 0);
+  assert.equal(validate.mock.callCount(), 0);
+  assert.equal(convert.mock.callCount(), 0);
   assert.ok(!pilot.ok && pilot.error.stage === "static");
   assert.deepEqual(pilot.error.span, {
     start: { line: 1, column: 1 },
@@ -59,20 +76,33 @@ test("P09: both source checks reject passing raw input to conversion", (t) => {
 
 test("P10: both paths convert the valid fixture and leave the converter untouched on invalid data", (t) => {
   const convert = t.mock.fn(toCards);
-  assert.deepEqual(runBaseline(readFixture("p01"), { convert }), {
+  const convertPilot = t.mock.fn(toArticleCards);
+  const goodInput = readFixture("p01");
+  const baseline = runBaseline(goodInput, { convert });
+  assert.deepEqual(baseline, {
     ok: true,
     value: [
       { label: "포커스 링", href: "/accessibility/focus-ring" },
       { label: "탭 순서", href: "/accessibility/tab-order" },
     ],
   });
+  assert.deepEqual(runPilotSource(checkedSource, goodInput, { convert: convertPilot }), baseline);
+  assert.equal(convertPilot.mock.callCount(), 1);
+  assert.equal(convert.mock.callCount(), 1);
+  assert.deepEqual(convertPilot.mock.calls[0].arguments, convert.mock.calls[0].arguments);
   assert.deepEqual(convert.mock.calls[0].arguments, [[
     { title: "포커스 링", url: "/accessibility/focus-ring" },
     { title: "탭 순서", url: "/accessibility/tab-order" },
   ]]);
 
   const denied = t.mock.fn(toCards);
-  const badInput = readFixture("p05");
-  assert.deepEqual(runBaseline(badInput, { convert: denied }), runPilotSource(checkedSource, badInput));
+  const deniedPilot = t.mock.fn(toArticleCards);
+  for (const name of ["p05", "p08"]) {
+    const badInput = readFixture(name);
+    const rejected = runPilotSource(checkedSource, badInput, { convert: deniedPilot });
+    assert.equal(rejected.ok, false);
+    assert.deepEqual(runBaseline(badInput, { convert: denied }), rejected);
+  }
   assert.equal(denied.mock.callCount(), 0);
+  assert.equal(deniedPilot.mock.callCount(), 0);
 });
