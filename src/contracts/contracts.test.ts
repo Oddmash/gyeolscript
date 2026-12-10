@@ -21,6 +21,8 @@ contract OptInRules open {
 `;
 const checked = checkContract(parseContract(source));
 const rules = checked.get("OptInRules")!;
+const cli = fileURLToPath(new URL("../contract-cli.ts", import.meta.url));
+const runCli = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
 
 test("contract source errors distinguish syntax from static names and cycles", () => {
   assert.throws(() => parseContract("contract Entry { name: string }"), (error) =>
@@ -69,41 +71,90 @@ test("declarations are deterministic and unsupported output shapes fail before e
 });
 
 test("the contract CLI checks source before reading JSON and reserves stdout for generated declarations", () => {
-  const cli = fileURLToPath(new URL("../contract-cli.ts", import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), "gyeol-contract-"));
   const schema = join(dir, "schema.gyeol");
   const data = join(dir, "input.json");
-  const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
   try {
     writeFileSync(schema, "contract Entry { name: Missing; }");
-    const badSource = run("check", schema, "Entry", data);
+    const badSource = runCli("check", schema, "Entry", data);
     assert.equal(badSource.status, 2);
     assert.equal(badSource.stdout, "");
     assert.match(badSource.stderr, /schema\.gyeol:1:24: \[static\] Unknown type/);
     writeFileSync(schema, source);
     writeFileSync(data, '{"checkBoundaries":{"additionalRules":null}}');
-    const invalid = run("check", schema, "OptInRules", data, "checkBoundaries");
+    const invalid = runCli("check", schema, "OptInRules", data, "checkBoundaries");
     assert.equal(invalid.status, 1);
     assert.equal(invalid.stdout, "");
     assert.match(invalid.stderr, /\$\.checkBoundaries\.additionalRules: Expected array, received null/);
     writeFileSync(data, '{"checkBoundaries":[}');
-    const malformed = run("check", schema, "OptInRules", data, "checkBoundaries");
+    const malformed = runCli("check", schema, "OptInRules", data, "checkBoundaries");
     assert.equal(malformed.status, 1);
     assert.equal(malformed.stdout, "");
     assert.match(malformed.stderr, /\[invalid_json\] Input is not valid JSON/);
 
-    const help = run("--help");
+    const help = runCli("--help");
     assert.equal(help.status, 0);
     assert.equal(help.stderr, "");
     assert.match(help.stdout, /contract-cli\.ts check/);
     const manifest = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8"));
-    assert.equal(run("--version").stdout, `${manifest.version}\n`);
+    assert.equal(runCli("--version").stdout, `${manifest.version}\n`);
 
-    const emitted = run("emit", schema, "RuleSeverity", "typescript");
+    const emitted = runCli("emit", schema, "RuleSeverity", "typescript");
     assert.equal(emitted.status, 0);
     assert.equal(emitted.stdout, 'export type RuleSeverity = "error" | "warning";\n');
     assert.equal(emitted.stderr, "");
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("argument, file, and unsupported-emission errors stay on stderr with exit 2", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "gyeol contract cli "));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const schema = join(dir, "schema.gyeol");
+  const input = join(dir, "input.json");
+  const missing = join(dir, "missing.json");
+  writeFileSync(schema, source);
+  writeFileSync(input, "{}");
+
+  const cases = [
+    { args: ["check", schema, "OptInRules"], stderr: /^Usage:/ },
+    { args: ["check", schema, "OptInRules", input, "root", "extra"], stderr: /^Usage:/ },
+    { args: ["emit", schema, "RuleException", "unknown"], stderr: /^Usage:/ },
+    { args: ["check", schema, "Unknown", input], stderr: /Unknown declaration "Unknown"/ },
+    { args: ["check", schema, "OptInRules", missing], stderr: /ENOENT/ },
+    { args: ["emit", schema, "OptInRules", "rust"], stderr: /closed records/ },
+    { args: ["emit", schema, "RuleException", "rust", "Self"], stderr: /Invalid declaration name/ },
+  ];
+  for (const { args, stderr } of cases) {
+    const result = runCli(...args);
+    assert.ifError(result.error);
+    assert.equal(result.status, 2, args.join(" "));
+    assert.equal(result.stdout, "", args.join(" "));
+    assert.match(result.stderr, stderr);
+  }
+});
+
+test("check accepts a literal root key and reports its escaped path on failure", (t) => {
+  const dir = mkdtempSync(join(tmpdir(), "gyeol contract root "));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const schema = join(dir, "schema.gyeol");
+  const input = join(dir, "input.json");
+  const root = "build.config";
+  const args = ["check", schema, "RuleException", input, root];
+  writeFileSync(schema, source);
+  writeFileSync(input, JSON.stringify({ [root]: { reason: "approved" } }));
+
+  const valid = runCli(...args);
+  assert.ifError(valid.error);
+  assert.equal(valid.status, 0);
+  assert.equal(valid.stdout, "");
+  assert.equal(valid.stderr, "");
+
+  writeFileSync(input, JSON.stringify({ [root]: {} }));
+  const invalid = runCli(...args);
+  assert.ifError(invalid.error);
+  assert.equal(invalid.status, 1);
+  assert.equal(invalid.stdout, "");
+  assert.ok(invalid.stderr.startsWith(`${input}: $["build.config"].reason: `), invalid.stderr);
 });
