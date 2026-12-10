@@ -22,7 +22,26 @@ node src/contract-cli.ts emit fixtures/boundra/opt-in-rules.gyeol RuleException 
 
 `git rev-parse HEAD`는 위 커밋을, `--version`은 `0.3.0-rc.1`을 출력한다. 정상 `check`는 종료 코드 0에 stdout과 stderr가 비어 있다. `emit`은 요청한 이름의 TS 인터페이스 또는 Rust 선언을 stdout으로 반환한다. GitHub에서 새로 내려받은 후보 아카이브로 버전, 검사, 두 선언 출력을 재현했다.
 
-되돌릴 때는 현재 폴더나 태그를 덮어쓰지 않는다. 별도 폴더에 이전 검증 태그 `v0.3.0-beta.1`을 받아 `--version`과 위 Catalog 검사를 먼저 실행한 뒤 소비자가 참조하는 경로를 되돌린다. 베타 소스 아카이브에서도 이전 버전 출력과 Catalog 성공을 확인했다. Boundra의 공개 빌드는 커밋된 생성 파일을 사용하므로 비공개 저장소 자격증명이 필요 없다.
+되돌릴 때는 현재 폴더나 태그를 덮어쓰지 않는다. 별도 폴더에 이전 검증 태그 `v0.3.0-beta.1`을 받아 버전과 일반 계약을 확인한 뒤, 아래 재현에서 해당 소비 계약이 베타로 돌아갈 수 있는지 확인한다. Boundra의 공개 빌드는 커밋된 생성 파일을 사용하므로 비공개 저장소 자격증명이 필요 없다.
+
+### 버전 간 롤백 확인
+
+현재 저장소에서 새로 풀어 둔 두 소스 디렉터리를 지정한다. 추가 패키지 설치는 필요 없고, 두 소스는 수정하지 않는다. 이 명령은 버전 문자열도 확인하므로 인자를 뒤집거나 다른 버전으로 실행하면 실패한다.
+
+```sh
+node experiments/release-compatibility/replay.mts /path/to/gyeolscript-beta /path/to/gyeolscript-rc
+```
+
+GitHub에서 내려받은 베타와 RC 소스로 실행한 결과다.
+
+| 같은 입력 및 명령 | 결과 |
+| --- | --- |
+| 정상 JSON, 필수 문자열 누락·타입 불일치, 잘못된 JSON | 두 버전의 종료 코드와 stdout·stderr가 동일했다. 잘못된 필드는 `$.exceptions[0].reason`을 가리켰다. |
+| 일반 레코드·열거형의 TypeScript와 Rust 생성 | 두 버전의 출력 바이트가 일치했다. 예약 이름을 포함한 소스도 TypeScript 출력은 일치했다. |
+| Rust의 `type`, `self` 필드 및 `self` 열거 값 | 베타는 생성을 거절했다. RC는 생성된 Rust 이름과 실제 JSON 키를 분리한다. |
+| Rust의 `String` 선언 | 베타는 자기 타입을 필드에 그대로 내보낸다. RC는 표준 `String`을 사용한다. [RC Rust 소비 프로젝트 테스트](../examples/verification/verify.mts)에서 실제 선언을 컴파일한다. |
+
+따라서 **검증한 공통 계약의 소비 경로만** 기존 베타로 되돌릴 수 있다. Rust 예약 이름 또는 `String` 선언의 재생성이 필요한 소비자는 베타로 바꾸지 않는다. 이미 생성된 파일로 빌드하는 경로와 소스에서 재생성하는 경로도 구분해야 한다. 검증하지 않은 계약의 롤백 안전성까지 보장하지 않는다.
 
 ## N2. 현재 호환성 범위와 회귀 테스트
 
