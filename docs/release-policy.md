@@ -33,6 +33,16 @@
 
 발행 승인된 태그를 `scripts/download-versions.json`에 추가하고 `pnpm install --frozen-lockfile`과 `pnpm build:downloads`를 실행한다. `docs/index.html`에 새 버전 행을 추가한다. 소개 버전이 바뀌면 다운로드 버튼과 설치 명령도 갱신한다. 기존 배포 파일은 체크섬으로 검증하며 바꾸지 않는다. 새 아카이브를 깨끗한 환경에서 설치하고 실행한 뒤 일반 PR 흐름으로 반영한다. Pages는 `main`의 `/docs`를 배포한다.
 
+### npm 사전 릴리스 게시
+
+검증된 태그와 체크섬을 기준으로 `node scripts/prepare-npm-release.mjs vX.Y.Z-rc.N /path/to/output`을 실행해 npm에 올릴 파일을 만든다. 출력 폴더는 미리 만든다. CLI 실행 파일과 예제는 검증한 다운로드와 동일하며, npm에 표시하는 저장소 링크는 정식 프로젝트를 가리킨다. 생성한 파일을 새 프로젝트에서 설치하고 실행한 뒤 권한 있는 npm 계정으로 게시한다.
+
+```sh
+npm publish /path/to/output/oddmash-gyeolscript-X.Y.Z-rc.N.tgz --access public --tag rc --ignore-scripts
+```
+
+지원 RC는 `rc`, beta는 `beta`, 개발판은 `dev`, 실험판은 `experimental`을 사용한다. 채널마다 최신 대상이 올바른지 조회한다. 이미 게시된 버전은 교체하지 않는다. 안정 버전이 승인될 때 `latest`를 별도로 결정한다.
+
 ### 나중에 배포 채널을 추가할 때
 
 실제 소비자가 GitHub 소스만으로 해결할 수 없는 요구가 생기면 패키지나 바이너리를 별도로 결정한다. 승인된 태그 하나에서 필요한 아티팩트를 생성하고, 버전을 맞추고, 깨끗한 소비 환경에서 각각 설치·검증한 뒤 채널별로 발행한다. 소스 프리릴리즈를 올렸다는 이유로 npm 배포나 바이너리 배포도 완료됐다고 보고하지 않는다. 배포 자동화는 그때 반복 작업을 줄이는 범위에서만 추가하고, 검증과 발행 권한은 분리한다.
