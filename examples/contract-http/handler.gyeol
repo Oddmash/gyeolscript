@@ -1,0 +1,14 @@
+function previewError(path: string): record {
+  return { code: "invalid_preview", path: path };
+}
+
+function preview(title: string, slug: string): record {
+  let label = trim(title);
+  if (label == "") {
+    return previewError("$.title");
+  }
+  if (!isSlug(slug)) {
+    return previewError("$.slug");
+  }
+  return { label: label, href: "/articles/" + slug };
+}
