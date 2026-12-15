@@ -1,5 +1,6 @@
 import type { Expr, ServiceFunction, Statement } from "./parse-service.ts";
-import { builtins, type ServiceValue } from "./service-builtins.ts";
+import { builtins } from "./service-builtins.ts";
+import { assertInput, type ServiceValue } from "./service-types.ts";
 
 /** Evaluates only checked functions with an independent scope and budget per invocation. */
 export function evaluateService(
@@ -11,7 +12,7 @@ export function evaluateService(
     throw new TypeError(`"${entry.name}" expects ${entry.parameters.length} arguments.`);
   }
   for (const [index, parameter] of entry.parameters.entries()) {
-    if (typeof args[index] !== parameter.type) throw new TypeError(`Invalid host argument "${parameter.name}".`);
+    assertInput(args[index], parameter.type, [parameter.name]);
   }
 
   let remaining = 10_000;
@@ -36,12 +37,27 @@ export function evaluateService(
         const left = evalExpr(expr.left, scope);
         const right = evalExpr(expr.right, scope);
         if (expr.op === "==") return left === right;
+        if (typeof left === "number") {
+          const sum = left + (right as number);
+          if (!Number.isFinite(sum)) throw new RangeError("Service numeric result is not finite.");
+          return sum;
+        }
         const first = left as string;
         const second = right as string;
         if (first.length + second.length > 65_536) throw new RangeError("Service string exceeded its size limit.");
         return first + second;
       }
-      case "record": return Object.fromEntries(expr.fields.map(({ key, value }) => [key, evalExpr(value, scope) as string]));
+      case "record": return Object.fromEntries(expr.fields.map(({ key, value }) => [key, evalExpr(value, scope)]));
+      case "array": return expr.values.map((value) => evalExpr(value, scope));
+      case "field": return (evalExpr(expr.target, scope) as Readonly<Record<string, ServiceValue>>)[expr.key];
+      case "index": {
+        const values = evalExpr(expr.target, scope) as readonly ServiceValue[];
+        const index = evalExpr(expr.index, scope) as number;
+        if (!Number.isSafeInteger(index) || index < 0 || index >= values.length) {
+          throw new RangeError("Service array index is out of bounds.");
+        }
+        return values[index];
+      }
       case "call": {
         const values = expr.args.map((arg) => evalExpr(arg, scope));
         const builtin = builtins.get(expr.name);

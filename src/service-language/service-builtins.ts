@@ -1,12 +1,9 @@
-import type { ScalarType } from "./parse-service.ts";
-
-export type Scalar = string | boolean;
-export type ServiceValue = Scalar | Readonly<Record<string, string>>;
+import type { ServiceType, ServiceValue } from "./service-types.ts";
 
 type Builtin = {
-  parameters: readonly ScalarType[];
-  returns: ScalarType;
-  run(args: readonly ServiceValue[]): Scalar;
+  parameters: readonly ServiceType[];
+  returns: ServiceType;
+  run(args: readonly ServiceValue[]): ServiceValue;
 };
 
 export const builtins: ReadonlyMap<string, Builtin> = new Map([

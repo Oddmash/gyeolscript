@@ -1,8 +1,8 @@
 import { SourceError, type Position } from "../diagnostic.ts";
 
-export type Token = { kind: "name" | "string" | "symbol" | "end"; text: string; at: Position };
+export type Token = { kind: "name" | "string" | "number" | "symbol" | "end"; text: string; at: Position };
 
-const tokenPattern = /\s+|[A-Za-z_]\w*|"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"|==|[{}():,;=+!]/y;
+const tokenPattern = /\s+|[A-Za-z_]\w*|-?(?:0|[1-9]\d*)(?:\.\d+)?|"(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*"|==|[{}()[\].:,;=+!]/y;
 
 /** Tokenizes trusted local service source and preserves one-based source positions. */
 export function lexService(source: string): Token[] {
@@ -21,7 +21,7 @@ export function lexService(source: string): Token[] {
       column = lines.length === 1 ? column + text.length : lines.at(-1)!.length + 1;
       continue;
     }
-    const kind = text.startsWith('"') ? "string" : /^[A-Za-z_]/.test(text) ? "name" : "symbol";
+    const kind = text.startsWith('"') ? "string" : /^[A-Za-z_]/.test(text) ? "name" : /^-?\d/.test(text) ? "number" : "symbol";
     tokens.push({ kind, text, at });
     column += text.length;
   }

@@ -18,6 +18,7 @@ node src/contract-cli.ts emit fixtures/boundra/opt-in-rules.gyeol RuleException 
 - [Pinned candidate and consumer compatibility](docs/consumer-compatibility.md)
 - [Runnable HTTP contract service](examples/contract-http/README.md)
 - [Service runtime syntax](docs/service-runtime.md)
+- [Persistent article service](examples/article-service/README.md)
 - [Architecture and extension boundaries](docs/architecture.md)
 - [Release policy](docs/release-policy.md)
 
