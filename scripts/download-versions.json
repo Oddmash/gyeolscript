@@ -1,0 +1,8 @@
+[
+  {"tag":"v0.3.0-rc.2","date":"2026-12-15","channel":"RC","featured":true},
+  {"tag":"v0.3.0-rc.1","date":"2026-12-10","channel":"RC"},
+  {"tag":"v0.3.0-beta.1","date":"2026-12-09","channel":"Beta"},
+  {"tag":"v1.0.0-rc.1","date":"2026-12-09","channel":"Experimental RC"},
+  {"tag":"v0.2.0-dev","date":"2026-12-09","channel":"Development"},
+  {"tag":"v0.1.0-dev","date":null,"channel":"Development tag"}
+]

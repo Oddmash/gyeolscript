@@ -1,0 +1,11 @@
+{
+  "paper": "#fbf8f1",
+  "ink": "#322216",
+  "muted": "#675243",
+  "line": "#d6c6b5",
+  "panel": "#f1e9dc",
+  "accent": "#784529",
+  "focus": "#9a5527",
+  "rounded": "ui-rounded, \"Avenir Next Rounded\", \"Arial Rounded MT Bold\", system-ui, sans-serif",
+  "sans": "system-ui, -apple-system, sans-serif"
+}

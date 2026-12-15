@@ -1,0 +1,56 @@
+[
+  {
+    "tag": "v0.3.0-rc.2",
+    "commit": "a372af1867c6b8832d144c92011da504a25ecc9f",
+    "files": {
+      "gyeolscript-v0.3.0-rc.2-source.zip": "649d0b288f790a0e1924cda2586df6ceb1599201447f54c2c49b608a8fe8b3e5",
+      "gyeolscript-v0.3.0-rc.2-source.tar.gz": "fe3bd5411e6fb93c238e4ff712a89c7a439c2c3761527faf6251ba8d31a048c7",
+      "gyeolscript-v0.3.0-rc.2-npm.tgz": "9e33da3db3ef7ddc1c0228e2dffeef2adc29f7d63170b36046bbc7022906adae"
+    }
+  },
+  {
+    "tag": "v0.3.0-rc.1",
+    "commit": "49d9ceab5007d14fc1421f2ebb0e836bc9d6e304",
+    "files": {
+      "gyeolscript-v0.3.0-rc.1-source.zip": "a56bd3506e00cb02a95c02e7517f2edba767c111e60b329c49e41687d4564670",
+      "gyeolscript-v0.3.0-rc.1-source.tar.gz": "c5d6bf103fb5ed35f9755f404222c87daa5ef4dc884d54e8416071c906bd9d41",
+      "gyeolscript-v0.3.0-rc.1-npm.tgz": "750f41c6a5a58c711f85537fc8a68f90e776262888a062b013340fb4cfc01279"
+    }
+  },
+  {
+    "tag": "v0.3.0-beta.1",
+    "commit": "e6caf98bbe53a4cbf705953aa2e1fe65be24ee6e",
+    "files": {
+      "gyeolscript-v0.3.0-beta.1-source.zip": "9412d5f43616b0cc5dae1826be31ea46eeb668abdba9cc77d8b22015ec7f58a3",
+      "gyeolscript-v0.3.0-beta.1-source.tar.gz": "32cf6b97849c0ada9e10bdc842a1002a72d5901cdbabd7e2be5bb2470fad0bc6",
+      "gyeolscript-v0.3.0-beta.1-npm.tgz": "b45a42e57a21bfcdc0666f0058776ebedc8cbc87eac2fa2e776aca24b2fcdf7e"
+    }
+  },
+  {
+    "tag": "v1.0.0-rc.1",
+    "commit": "35c72c36d1c925715316eeb5da6474f8ab359def",
+    "files": {
+      "gyeolscript-v1.0.0-rc.1-source.zip": "5735f846c2ec29404f77d69031e671a76f1321f4e3086066f582d7756e75b624",
+      "gyeolscript-v1.0.0-rc.1-source.tar.gz": "3677f4243d6314eda4a74ad6c778f9dd7b4b1f19207d88d750b0d00014597cc4",
+      "gyeolscript-v1.0.0-rc.1-npm.tgz": "99c811c2c9d000af58a0d4c5adbe9801e2de6bf81a45fb3422f46d5c2f9a2459"
+    }
+  },
+  {
+    "tag": "v0.2.0-dev",
+    "commit": "2e4cb01bafcfe8a95198f99eeefcbc0ed4e4cd10",
+    "files": {
+      "gyeolscript-v0.2.0-dev-source.zip": "7b81b8aa7fce14330548b83217cd8e4e953922de30fa2fb1b2d944dc8e1f7df1",
+      "gyeolscript-v0.2.0-dev-source.tar.gz": "ccb454408ac89c2e4fc215470c8c0bdafed440eac69dcd8deb0760d2fb236c84",
+      "gyeolscript-v0.2.0-dev-npm.tgz": "3f8c823227d2438d3a8dd09c83d06faed75d98574c540e136cffa1823685a15b"
+    }
+  },
+  {
+    "tag": "v0.1.0-dev",
+    "commit": "729bc144487cd2cfa037fc3efa2e376e0f800dce",
+    "files": {
+      "gyeolscript-v0.1.0-dev-source.zip": "06e6435419dd46e339968250ddf0af36e90b64ff3c4c5c80724c9ad0933fdc44",
+      "gyeolscript-v0.1.0-dev-source.tar.gz": "ceeac5f1573fb5dbf9e3a24ea25db3d58445cc5710feee60375a217576032620",
+      "gyeolscript-v0.1.0-dev-npm.tgz": "9ce3a11fa5eca6c21085a84754b94345fb8e588f187c9e2b2495c3805791fef7"
+    }
+  }
+]
