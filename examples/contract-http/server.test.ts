@@ -43,6 +43,7 @@ test("HTTP preview distinguishes transport, JSON, contract and service errors", 
     ["{}", "text/plain", 415, { code: "unsupported_media_type" }],
     ['{"title":42,"slug":"tabs"}', "application/json", 422, { code: "invalid_contract", path: "$.title" }],
     ['{"title":"Tabs","slug":"tabs","extra":true}', "application/json", 422, { code: "invalid_contract", path: "$.extra" }],
+    ['{"title":" ","slug":"good-slug"}', "application/json", 422, { code: "invalid_preview", path: "$.title" }],
     ['{"title":"Tabs","slug":"a/b"}', "application/json", 422, { code: "invalid_preview", path: "$.slug" }],
   ] as const;
   for (const [body, mediaType, status, error] of cases) {

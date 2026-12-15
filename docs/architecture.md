@@ -15,7 +15,7 @@ GyeolScript의 핵심 제품은 **JSON 데이터 계약을 한 번 정의해 검
 
 소스는 **파싱 → 정적 검사**를 먼저 거친다. 이후 CLI가 두 갈래 중 하나를 실행한다. `check`는 JSON을 디코딩하고 값 검증을 수행한다. `emit`은 선언을 생성하고 성공한 텍스트만 stdout에 쓴다. 계약이 잘못됐으면 데이터 접근이나 생성을 시작하지 않는다. 생성기가 실패하면 부분 결과를 쓰지 않는다. 사용자 입력, 파일 시스템, stdout을 다루는 새 기능은 어댑터에 둔다.
 
-CLI와 [HTTP 예제](../examples/contract-http/README.md)는 `compileContracts`로 같은 파서·검사기·검증기를 사용한다. 호스트는 선택한 계약을 재사용하고 JSON 디코더는 `src/shared/decode-json.ts`에서 가져온다. HTTP 예제는 요청과 응답에 서로 다른 선언을 적용한다. 산술 CLI와 학습용 평가기는 각각 독립 경로로 유지한다.
+CLI와 [HTTP 예제](../examples/contract-http/README.md)는 `compileContracts`로 같은 파서·검사기·검증기를 사용한다. 호스트는 선택한 계약을 재사용하고 JSON 디코더는 `src/shared/decode-json.ts`에서 가져온다. HTTP 예제는 요청과 응답에 서로 다른 선언을 적용한다. 산술 CLI와 학습용 평가기는 각각 독립 경로로 유지한다. HTTP의 서비스 함수는 [별도 서비스 런타임](service-runtime.md)에서 파싱·정적 검사·평가하며, 입출력 계약은 계속 계약 코어에서 검사한다.
 
 ## 확장할 때 무엇을 바꿀까
 
