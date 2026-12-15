@@ -59,8 +59,13 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
   .hero { grid-template-columns: minmax(0, 1fr); padding-block: 34px; }
   .hero-mark { display: none; }
   nav { gap: 11px; }
-  th, td { padding-right: 9px; }
-  td:nth-child(2) { white-space: nowrap; font-size: .79rem; }
+  table { table-layout: fixed; font-size: .78rem; }
+  th, td { padding-right: 6px; overflow-wrap: anywhere; }
+  thead th:nth-child(1) { width: 30%; }
+  thead th:nth-child(2) { width: 23%; }
+  thead th:nth-child(3) { width: 26%; }
+  tbody th { font-size: .75rem; white-space: normal; }
+  td:nth-child(2) { white-space: nowrap; font-size: .72rem; }
   .archives { flex-direction: column; gap: 2px; }
 }
 @media (max-width: 360px) {
