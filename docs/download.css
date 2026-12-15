@@ -16,43 +16,6 @@ body {
     linear-gradient(180deg, var(--canopy), var(--clearing) 33rem, var(--ground) 69rem, var(--canopy));
 }
 
-.woodland {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-  background: linear-gradient(175deg, transparent 45rem, color-mix(in srgb, var(--clearing), transparent 26%) 45rem, transparent 64rem);
-}
-
-.tree-stand {
-  --tree: polygon(50% 0%, 60% 20%, 55% 18%, 71% 36%, 63% 33%, 82% 51%, 70% 47%, 91% 66%, 74% 61%, 100% 82%, 55% 77%, 55% 100%, 45% 100%, 45% 77%, 0% 82%, 26% 61%, 9% 66%, 30% 47%, 18% 51%, 37% 33%, 29% 36%, 45% 18%, 40% 20%);
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: min(31vw, 34rem);
-}
-.tree-stand-left { left: 0; }
-.tree-stand-right { right: 0; transform: scaleX(-1); }
-.tree-stand span {
-  position: absolute;
-  width: var(--spread);
-  height: var(--height);
-  top: var(--top);
-  left: var(--left);
-  clip-path: var(--tree);
-  mask-image: linear-gradient(#000 85%, transparent);
-  background: var(--tone);
-}
-.tree-stand span:nth-child(1) { --spread: 57%; --height: 30rem; --top: -5.5rem; --left: 40%; --tone: color-mix(in srgb, var(--fog), var(--ground) 55%); opacity: .54; }
-.tree-stand span:nth-child(2) { --spread: 61%; --height: 42rem; --top: -10rem; --left: 15%; --tone: var(--ground); }
-.tree-stand span:nth-child(3) { --spread: 77%; --height: 49rem; --top: -14rem; --left: -29%; --tone: var(--canopy); }
-.tree-stand span:nth-child(4) { --spread: 76%; --height: 43rem; --top: 34rem; --left: -22%; --tone: var(--canopy); opacity: .45; }
-.tree-stand-right span:nth-child(1) { --top: -1rem; --left: 32%; }
-.tree-stand-right span:nth-child(2) { --top: -13rem; --left: 7%; }
-.tree-stand-right span:nth-child(3) { --top: -10.5rem; --left: -38%; }
-.tree-stand-right span:nth-child(4) { --top: 42rem; --left: -28%; }
-
 a { color: inherit; text-underline-offset: .24em; }
 button { font: inherit; }
 a:focus-visible, button:focus-visible, input:focus-visible + span {
@@ -78,13 +41,17 @@ h2 { font-size: clamp(1.55rem, 3.4vw, 2rem); line-height: 1.2; }
 .hero p { max-width: 40ch; margin: 16px auto 19px; color: var(--muted); font-size: clamp(1rem, 2vw, 1.2rem); }
 .example {
   width: fit-content;
+  max-width: 100%;
   margin: 0 auto 24px;
-  padding: 8px 16px;
+  padding: 9px 15px 11px;
   border: 1px solid color-mix(in srgb, var(--line), transparent 30%);
   border-radius: 8px;
   background: color-mix(in srgb, var(--panel), transparent 25%);
   text-align: left;
 }
+.example-files { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--accent); font-size: .83rem; }
+.example-files a { display: inline-flex; align-items: center; min-height: 28px; }
+.example pre { margin: 3px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 code { font: .875rem/1.65 var(--mono); }
 .example-output { color: var(--muted); }
 .hero-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 13px 22px; }
@@ -139,13 +106,9 @@ footer { color: var(--muted); }
 @media (max-width: 770px) {
   .install { grid-template-columns: minmax(0, 1fr); }
   .section-heading p { margin-bottom: 0; }
-  .tree-stand span:nth-child(1) { opacity: .29; }
 }
 
 @media (max-width: 576px) {
-  .woodland { background: none; }
-  .tree-stand { width: 23vw; }
-  .tree-stand span:nth-child(2) { opacity: .62; }
   .hero { padding-block: 58px 46px; }
   table { table-layout: fixed; font-size: .78rem; }
   th, td { padding-right: 6px; overflow-wrap: anywhere; }
