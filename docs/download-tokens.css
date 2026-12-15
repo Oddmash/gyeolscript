@@ -1,18 +1,19 @@
 /* Generated from scripts/download-theme.json. */
 :root {
-  --paper: #f6f5eb;
-  --ink: #202d23;
-  --muted: #4f6052;
-  --line: #c8cfc0;
-  --panel: #eaeee1;
-  --accent: #31583f;
-  --focus: #31583f;
+  --canopy: #101d14;
+  --clearing: #253e2d;
+  --ground: #15271e;
+  --fog: #627150;
+  --paper: #1a3025;
+  --panel: #12251c;
+  --ink: #f4f1e3;
+  --muted: #d6e1cd;
+  --line: #657c67;
+  --accent: #c2d5a4;
+  --focus: #f1d2a0;
+  --sand: #e7c58e;
+  --sand-hover: #f3d8a9;
   --rounded: ui-rounded, "Avenir Next Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
   --sans: system-ui, -apple-system, sans-serif;
-  --forest: #1c3328;
-  --forest-ink: #fbf6e9;
-  --forest-muted: #d6e0cd;
-  --forest-line: #879d80;
-  --sand: #ead4aa;
-  --sand-hover: #f6e4c4;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
 }
