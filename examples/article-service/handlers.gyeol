@@ -1,0 +1,17 @@
+function articleError(input: { title: string; slug: string; tags: string[]; }): string {
+  if (trim(input.title) == "") { return "$.title"; }
+  if (!isSlug(input.slug)) { return "$.slug"; }
+  return "";
+}
+
+function createArticle(input: { title: string; slug: string; tags: string[]; }, id: string): { id: string; title: string; slug: string; tags: string[]; revision: number; } {
+  return { id: id, title: trim(input.title), slug: input.slug, tags: input.tags, revision: 1 };
+}
+
+function readArticle(article: { id: string; title: string; slug: string; tags: string[]; revision: number; }): { id: string; title: string; slug: string; tags: string[]; revision: number; } {
+  return { id: article.id, title: article.title, slug: article.slug, tags: article.tags, revision: article.revision };
+}
+
+function listArticles(articles: { id: string; title: string; slug: string; tags: string[]; revision: number; }[]): { items: { id: string; title: string; slug: string; tags: string[]; revision: number; }[]; } {
+  return { items: articles };
+}

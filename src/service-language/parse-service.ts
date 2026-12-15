@@ -1,13 +1,15 @@
 import { SourceError, type Position } from "../diagnostic.ts";
 import { lexService } from "./lex-service.ts";
 
-export type ScalarType = "string" | "boolean";
-export type ServiceType = ScalarType | "record";
+import type { ServiceType } from "./service-types.ts";
 type Located = { at: Position };
 export type Expr = Located & (
-  | { kind: "literal"; value: string | boolean }
+  | { kind: "literal"; value: string | boolean | number }
   | { kind: "name"; name: string }
   | { kind: "call"; name: string; args: Expr[] }
+  | { kind: "array"; values: Expr[] }
+  | { kind: "field"; target: Expr; key: string }
+  | { kind: "index"; target: Expr; index: Expr }
   | { kind: "record"; fields: { key: string; value: Expr }[] }
   | { kind: "not"; value: Expr }
   | { kind: "binary"; op: "+" | "=="; left: Expr; right: Expr }
@@ -19,12 +21,12 @@ export type Statement = Located & (
 );
 export type ServiceFunction = Located & {
   name: string;
-  parameters: (Located & { name: string; type: ScalarType })[];
+  parameters: (Located & { name: string; type: ServiceType })[];
   returns: ServiceType;
   body: Statement[];
 };
 
-const reserved = new Set(["function", "let", "if", "return", "true", "false", "string", "boolean", "record"]);
+const reserved = new Set(["function", "let", "if", "return", "true", "false", "string", "boolean", "record", "number"]);
 
 /** Parses one service module. Name resolution and type checks are handled separately. */
 export function parseService(source: string): ServiceFunction[] {
@@ -53,13 +55,9 @@ export function parseService(source: string): ServiceFunction[] {
     take(end);
     return values;
   }
-  function primary(): Expr {
+  function atom(): Expr {
     const token = peek();
     const { at } = token;
-    if (token.text === "!") {
-      take("!");
-      return { kind: "not", value: primary(), at };
-    }
     if (token.text === "(") {
       take("(");
       const value = expression();
@@ -75,6 +73,16 @@ export function parseService(source: string): ServiceFunction[] {
       });
       return { kind: "record", fields, at };
     }
+    if (token.text === "[") {
+      take("[");
+      return { kind: "array", values: list("]", expression), at };
+    }
+    if (token.kind === "number") {
+      index++;
+      const value = Number(token.text);
+      if (!Number.isFinite(value)) throw new SourceError(at, "Expected a finite number.");
+      return { kind: "literal", value, at };
+    }
     if (token.kind === "string" || token.text === "true" || token.text === "false") {
       index++;
       return { kind: "literal", value: token.kind === "string" ? JSON.parse(token.text) : token.text === "true", at };
@@ -83,6 +91,26 @@ export function parseService(source: string): ServiceFunction[] {
     if (peek().text !== "(") return { kind: "name", name: identifier, at };
     take("(");
     return { kind: "call", name: identifier, args: list(")", expression), at };
+  }
+  function primary(): Expr {
+    if (peek().text === "!") {
+      const { at } = take("!");
+      return { kind: "not", value: primary(), at };
+    }
+    let target = atom();
+    while (peek().text === "." || peek().text === "[") {
+      if (peek().text === ".") {
+        take(".");
+        const key = name();
+        target = { kind: "field", target, key: key.text, at: key.at };
+      } else {
+        const { at } = take("[");
+        const index = expression();
+        take("]");
+        target = { kind: "index", target, index, at };
+      }
+    }
+    return target;
   }
   function concatenate(): Expr {
     let left = primary();
@@ -126,15 +154,33 @@ export function parseService(source: string): ServiceFunction[] {
     take("}");
     return body;
   }
-  function declaredType(allowRecord: false): ScalarType;
-  function declaredType(allowRecord: true): ServiceType;
-  function declaredType(allowRecord: boolean): ServiceType {
+  function declaredType(): ServiceType {
     const { text, at } = peek();
-    if (text === "string" || text === "boolean" || (allowRecord && text === "record")) {
+    let type: ServiceType;
+    if (text === "{") {
+      take("{");
+      const fields = new Map<string, ServiceType>();
+      while (peek().text !== "}") {
+        const field = name();
+        if (fields.has(field.text)) throw new SourceError(field.at, `Duplicate type field "${field.text}".`);
+        take(":");
+        fields.set(field.text, declaredType());
+        take(";");
+      }
+      take("}");
+      type = { kind: "object", fields };
+    } else if (text === "string" || text === "boolean" || text === "number" || text === "record") {
       index++;
-      return text;
+      type = text;
+    } else {
+      throw new SourceError(at, "Unsupported type in this position.");
     }
-    throw new SourceError(at, "Unsupported type in this position.");
+    while (peek().text === "[") {
+      take("[");
+      take("]");
+      type = { kind: "array", item: type };
+    }
+    return type;
   }
   const functions: ServiceFunction[] = [];
   while (peek().kind !== "end") {
@@ -144,10 +190,10 @@ export function parseService(source: string): ServiceFunction[] {
     const parameters = list(")", () => {
       const parameter = name();
       take(":");
-      return { name: parameter.text, at: parameter.at, type: declaredType(false) };
+      return { name: parameter.text, at: parameter.at, type: declaredType() };
     });
     take(":");
-    functions.push({ name: identifier, at, parameters, returns: declaredType(true), body: block() });
+    functions.push({ name: identifier, at, parameters, returns: declaredType(), body: block() });
   }
   if (!functions.length) throw new SourceError(peek().at, "Expected a function declaration.");
   return functions;
