@@ -1,6 +1,6 @@
 # GyeolScript 릴리즈 정책
 
-[공개 다운로드 페이지](https://oddmash.github.io/gyeolscript/)에서 고정 태그의 소스 아카이브와 Node.js 24.12.0 이상용 CLI 패키지를 제공한다. pnpm, npm, Yarn은 공개 TGZ URL에서 패키지를 설치한다. npm 레지스트리 등록, 플랫폼별 바이너리, 서비스 배포는 별도 채널이다. Boundra는 커밋된 생성 파일로 빌드한다.
+[공개 다운로드 페이지](https://oddmash.github.io/gyeolscript/)에서 고정 태그의 소스 아카이브와 Node.js 24.12.0 이상용 CLI 패키지를 제공한다. npm 레지스트리의 [@oddmash/gyeolscript](https://www.npmjs.com/package/@oddmash/gyeolscript?activeTab=versions)에서도 버전을 조회할 수 있다. npm 설치 안내는 해당 버전을 레지스트리에서 깨끗한 소비 환경에 설치한 뒤 갱신한다. 플랫폼별 바이너리와 서비스 배포는 별도 채널이다. Boundra는 커밋된 생성 파일로 빌드한다.
 
 현재 소개 버전은 [v0.3.0-rc.2](https://github.com/Oddmash/gyeolscript/releases/tag/v0.3.0-rc.2)다. 과거 `v1.0.0-rc.1`은 별도 실험 프리릴리즈 기록이다. 삭제하거나 다시 사용하지 않으며, 현재 지원 버전을 고를 때 태그 중 가장 큰 숫자나 GitHub의 최신 정렬에 의존하지 않는다.
 

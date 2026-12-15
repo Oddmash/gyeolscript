@@ -4,7 +4,7 @@ const commands = {
   yarn: ["yarn add -D", "yarn gyeolscript --version"],
 };
 const code = document.querySelector("#install-command");
-const archive = code.dataset.archive;
+const packageSpec = code.dataset.package;
 const feedback = document.querySelector("#feedback");
 const copy = document.querySelector("#copy");
 
@@ -15,7 +15,7 @@ for (const option of document.querySelectorAll('[name="manager"]')) {
 
 function render(manager) {
   const [install, verify] = commands[manager];
-  code.textContent = `${install} ${archive}\n${verify}`;
+  code.textContent = `${install} ${packageSpec}\n${verify}`;
   feedback.textContent = "";
 }
 
