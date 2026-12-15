@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("./assets/bricolage-grotesque-5.3.2-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   font: 16px/1.65 var(--sans);
@@ -26,7 +34,7 @@ a:focus-visible, button:focus-visible, input:focus-visible + span {
 .layout { max-width: 1120px; margin-inline: auto; padding-inline: clamp(20px, 5vw, 64px); }
 .mast, footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 72px; }
 .mast { border-bottom: 1px solid color-mix(in srgb, var(--line), transparent 40%); }
-.wordmark { display: inline-flex; align-items: center; gap: 4px; font: 800 1.25rem/1 var(--rounded); text-decoration: none; }
+.wordmark { display: inline-flex; align-items: center; gap: 4px; font: 720 1.25rem/1 var(--display); text-decoration: none; }
 .wordmark img { width: 36px; height: 42px; object-fit: contain; }
 nav { display: flex; align-items: center; gap: clamp(8px, 2vw, 22px); }
 nav a, footer { font-size: .9rem; }
@@ -35,9 +43,9 @@ nav a:hover { text-decoration: underline; }
 nav .github-link { color: var(--ink); font-weight: 680; }
 
 .hero { padding-block: clamp(68px, 10vw, 116px) clamp(58px, 8vw, 90px); text-align: center; }
-h1, h2 { margin: 0; font-family: var(--rounded); font-weight: 850; letter-spacing: -.04em; }
-h1 { font-size: clamp(2.6rem, 8vw, 6rem); line-height: 1.03; }
-h2 { font-size: clamp(1.55rem, 3.4vw, 2rem); line-height: 1.2; }
+h1, h2 { margin: 0; font-family: var(--display); }
+h1 { font-size: clamp(2.6rem, 8vw, 6rem); font-weight: 680; line-height: 1.03; letter-spacing: -.045em; }
+h2 { font-size: clamp(1.55rem, 3.4vw, 2rem); font-weight: 650; line-height: 1.2; letter-spacing: -.025em; }
 .hero p { max-width: 40ch; margin: 16px auto 19px; color: var(--muted); font-size: clamp(1rem, 2vw, 1.2rem); }
 .example {
   width: fit-content;
