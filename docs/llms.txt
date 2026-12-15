@@ -1,0 +1,8 @@
+# GyeolScript
+
+> A prerelease CLI for validating JSON contracts and emitting TypeScript and Rust declarations. The CLI requires Node.js 24.12.0 or later.
+
+- [Downloads and installation](https://oddmash.github.io/gyeolscript/): Package-manager commands and all tagged versions.
+- [Release checksums](https://oddmash.github.io/gyeolscript/downloads/manifest.json): Source commits and SHA-256 digests.
+- [Repository README](https://raw.githubusercontent.com/Oddmash/gyeolscript/main/README.md): Scope, runnable commands, and documentation links.
+- [Arithmetic example](https://raw.githubusercontent.com/Oddmash/gyeolscript/v0.3.0-rc.2/examples/arithmetic.gyeol): A runnable example for the featured release.
