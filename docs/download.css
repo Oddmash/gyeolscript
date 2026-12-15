@@ -61,12 +61,11 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
   nav { gap: 11px; }
   th, td { padding-right: 9px; }
   td:nth-child(2) { white-space: nowrap; font-size: .79rem; }
-  .archives { gap: 5px 9px; }
+  .archives { flex-direction: column; gap: 2px; }
 }
 @media (max-width: 360px) {
   .layout { padding-inline: 14px; }
   .mast { gap: 6px; }
   .wordmark { font-size: 1.05rem; }
   nav a { font-size: .79rem; }
-  .archives { flex-direction: column; gap: 2px; }
 }
