@@ -72,6 +72,19 @@ try {
   const tokens = JSON.parse(readFileSync(join(root, "scripts/download-theme.json"), "utf8"));
   const declarations = Object.entries(tokens).map(([key, value]) => `  --${key}: ${value};`).join("\n");
   writeFileSync(join(root, "docs/download-tokens.css"), `/* Generated from scripts/download-theme.json. */\n:root {\n${declarations}\n}\n`);
+  const page = join(root, "docs/index.html");
+  const pageAssets = ["download-tokens.css", "download.css", "download.js"];
+  const assetHash = createHash("sha256");
+  for (const name of pageAssets) {
+    assetHash.update(readFileSync(join(root, "docs", name)));
+  }
+  const assetVersion = assetHash.digest("hex").slice(0, 12);
+  // Give newly deployed HTML fresh asset URLs even if the browser has an older theme cached.
+  const html = readFileSync(page, "utf8").replace(
+    /(\.\/download(?:-tokens)?\.css|\.\/download\.js)(?:\?v=[a-f0-9]+)?(?=")/g,
+    `$1?v=${assetVersion}`,
+  );
+  writeFileSync(page, html);
   const versions = JSON.parse(readFileSync(join(root, "scripts/download-versions.json"), "utf8"));
   mkdirSync(output, { recursive: true });
   // A published archive is immutable even when packaging tools or metadata change.
