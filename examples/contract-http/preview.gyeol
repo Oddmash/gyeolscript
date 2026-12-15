@@ -1,0 +1,9 @@
+contract PreviewRequest {
+  title: string;
+  slug: string;
+}
+
+contract PreviewResponse {
+  label: string;
+  href: string;
+}
