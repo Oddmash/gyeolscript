@@ -6,7 +6,7 @@
 
 - **글 목록 파일럿**의 P01~P10은 구현과 비교를 마쳤다. TS + Zod보다 도입 비용을 상쇄할 이점이 확인되지 않아 여백 적용은 보류했다. PR #50은 양쪽의 검증·변환 호출까지 비교하는 테스트 보강이다. [파일럿 비교](pilot-comparison.md) · [PR #50](https://github.com/Oddmash/gyeolscript/pull/50)
 - **Boundra**는 선택 규칙 예외와 심각도에 쓰는 생성 선언을 이미 도입했다. 공개 소비자는 커밋된 생성 파일로 빌드한다. 규칙 유효성, 경로, 기본값, 중복 처리는 Boundra가 계속 맡는다. [Boundra 적용 PR](https://github.com/Oddmash/boundra/pull/294) · [생성·복구 절차](boundra-contract.md)
-- **릴리즈 후보** `v0.3.0-rc.1`의 커밋 `49d9ceab5007d14fc1421f2ebb0e836bc9d6e304`에서 체크아웃, 소스 아카이브, Boundra 적용·복구 검증을 통과했다. GitHub Release는 초안이며 이 태그보다 뒤의 변경을 포함하지 않는다. 앞서 만든 `v1.0.0-rc.1`은 기존 프리릴리즈 기록이다. 버전 번호만 보고 안정판이 발행됐거나 이전 후보가 현재 소스를 대표한다고 가정하지 않는다. [체크아웃](https://github.com/Oddmash/gyeolscript/actions/runs/48242787114) · [아카이브](https://github.com/Oddmash/gyeolscript/actions/runs/48242787135) · [Boundra](https://github.com/Oddmash/gyeolscript/actions/runs/48242787253)
+- **릴리즈 후보** `v0.3.0-rc.1`의 커밋 `49d9ceab5007d14fc1421f2ebb0e836bc9d6e304`에서 체크아웃, 소스 아카이브, Boundra 적용·복구 검증을 통과했다. [GitHub 프리릴리즈](https://github.com/Oddmash/gyeolscript/releases/tag/v0.3.0-rc.1)를 발행했으며 이 태그보다 뒤의 변경을 포함하지 않는다. 앞서 만든 `v1.0.0-rc.1`은 기존 프리릴리즈 기록이다. 버전 번호만 보고 안정판이 발행됐거나 이전 후보가 현재 소스를 대표한다고 가정하지 않는다. [체크아웃](https://github.com/Oddmash/gyeolscript/actions/runs/48242787114) · [아카이브](https://github.com/Oddmash/gyeolscript/actions/runs/48242787135) · [Boundra](https://github.com/Oddmash/gyeolscript/actions/runs/48242787253)
 
 ## N1. 첫 소비자에게 제공할 버전을 정한다
 
@@ -35,3 +35,9 @@
 ## 실행 결과
 
 [후보 사용 안내와 호환성 검증표](consumer-compatibility.md)에 N1~N3 실행 결과를 기록했다. N1의 내부 소비 후보와 검증 절차는 확인했고 최종 버전 번호·공개 여부는 결정 범위 밖이다. N2에서는 검증이 빠진 CLI 및 소비자 경로를 보강하고 Boundra 생성 파일 일치를 재확인했다. N3은 실제 수요를 찾지 못해 추가 구현 없이 보류했다.
+
+장기 작업은 [릴리즈 정책](release-policy.md)과 [아키텍처 경계](architecture.md)를 따른다.
+
+## 서비스 사용 단계
+
+[서비스 개발 마일스톤](https://github.com/Oddmash/gyeolscript/milestone/1)의 첫 완료 기준은 로컬 HTTP 서버에서 동일한 계약 코어로 요청과 응답을 검증하고, 정상·오류·본문 제한을 실제 요청으로 재현하는 것이다. 실행법과 선언 생성 명령은 [HTTP 예제](../examples/contract-http/README.md)에 있다. 이후 실제 소비 서비스가 정해지면 그 서비스의 정상·실패 표본과 운영 요구를 기준으로 다음 기능을 정한다.
