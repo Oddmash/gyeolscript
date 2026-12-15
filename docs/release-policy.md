@@ -1,8 +1,8 @@
 # GyeolScript 릴리즈 정책
 
-지금 배포하는 것은 비공개 GitHub Release의 **소스 아카이브와 고정 태그**다. Node.js 24.12.0 이상에서 CLI를 직접 실행한다. npm 패키지, 바이너리, 서비스 배포는 현재 채널이 아니다. Boundra는 커밋된 생성 파일로 빌드하므로 이 비공개 저장소에 접속하거나 생성기를 설치할 필요가 없다.
+[공개 다운로드 페이지](https://oddmash.github.io/gyeolscript/)에서 고정 태그의 소스 아카이브와 Node.js 24.12.0 이상용 CLI 패키지를 제공한다. pnpm, npm, Yarn은 공개 TGZ URL에서 패키지를 설치한다. npm 레지스트리 등록, 플랫폼별 바이너리, 서비스 배포는 별도 채널이다. Boundra는 커밋된 생성 파일로 빌드한다.
 
-현재 기준은 [v0.3.0-rc.1](https://github.com/Oddmash/gyeolscript/releases/tag/v0.3.0-rc.1), 후보 커밋은 `49d9ceab5007d14fc1421f2ebb0e836bc9d6e304`다. 과거 `v1.0.0-rc.1`은 별도 실험 프리릴리즈 기록이다. 삭제하거나 다시 사용하지 않으며, 현재 지원 버전을 고를 때 태그 중 가장 큰 숫자나 GitHub의 최신 정렬에 의존하지 않는다.
+현재 소개 버전은 [v0.3.0-rc.2](https://github.com/Oddmash/gyeolscript/releases/tag/v0.3.0-rc.2)다. 과거 `v1.0.0-rc.1`은 별도 실험 프리릴리즈 기록이다. 삭제하거나 다시 사용하지 않으며, 현재 지원 버전을 고를 때 태그 중 가장 큰 숫자나 GitHub의 최신 정렬에 의존하지 않는다.
 
 ## 버전과 채널
 
@@ -28,6 +28,10 @@
 ### 문제가 생기면
 
 태그를 이동하거나 기존 아카이브를 교체하지 않는다. 소비자는 마지막으로 검증된 태그·커밋을 고정해 되돌린다. Rust 예약어 필드나 `String` 선언은 베타에서 재생성할 수 없거나 컴파일되지 않으므로 [롤백 비교](consumer-compatibility.md)를 먼저 확인한다. Boundra는 마지막으로 검증된 생성 파일을 기준으로 복구하고 기존 검증을 실행한다. 수정본이 필요하면 새 패치 또는 새 RC를 검증해 발행한다.
+
+### 다운로드 페이지 갱신
+
+발행 승인된 태그를 `scripts/download-versions.json`에 추가하고 `pnpm install --frozen-lockfile`과 `pnpm build:downloads`를 실행한다. `docs/index.html`에 새 버전 행을 추가한다. 소개 버전이 바뀌면 다운로드 버튼과 설치 명령도 갱신한다. 기존 배포 파일은 체크섬으로 검증하며 바꾸지 않는다. 새 아카이브를 깨끗한 환경에서 설치하고 실행한 뒤 일반 PR 흐름으로 반영한다. Pages는 `main`의 `/docs`를 배포한다.
 
 ### 나중에 배포 채널을 추가할 때
 

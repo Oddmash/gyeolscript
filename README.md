@@ -2,6 +2,8 @@
 
 GyeolScript checks and shares data contracts across tools. A contract describes the structure of a JSON input and can generate standalone Rust or TypeScript declarations for supported types. Boundra's optional-rule settings are the first integration. GyeolScript is in prerelease.
 
+Install the CLI or browse all tagged versions on the [download page](https://oddmash.github.io/gyeolscript/).
+
 With Node.js 24.12.0 or newer, try the arithmetic interpreter or generate the TypeScript exception type used by Boundra.
 
 ```sh

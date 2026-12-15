@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Download GyeolScript releases or install the CLI with pnpm, npm, or Yarn.">
+  <title>GyeolScript Downloads</title>
+  <link rel="canonical" href="https://oddmash.github.io/gyeolscript/">
+  <link rel="icon" href="./assets/grain.webp" type="image/webp">
+  <link rel="stylesheet" href="./download-tokens.css">
+  <link rel="stylesheet" href="./download.css">
+  <script src="./download.js" defer></script>
+</head>
+<body>
+  <div class="layout">
+    <header class="mast">
+      <a class="wordmark" href="./"><img src="./assets/grain.webp" width="42" height="42" alt=""><span>GyeolScript</span></a>
+      <nav aria-label="Site navigation"><a href="#install">Install</a><a href="#versions">All versions</a></nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="title">
+        <div>
+          <h1 id="title">GyeolScript</h1>
+          <p>Define data contracts, validate JSON, and generate TypeScript or Rust declarations.</p>
+          <pre class="example" aria-label="Arithmetic example"><code><span class="example-source">print(3 + 4);</span>
+<span class="example-output">// Output: 7</span></code></pre>
+          <div class="hero-actions">
+            <a class="primary" href="./downloads/gyeolscript-v0.3.0-rc.2-source.zip" download>Download v0.3.0-rc.2</a>
+            <a class="text-link" href="#install">Install the CLI</a>
+          </div>
+        </div>
+        <img class="hero-mark" src="./assets/grain.webp" width="244" height="244" alt="">
+      </section>
+
+      <section class="section" id="install" aria-labelledby="install-title">
+        <h2 id="install-title">Install the CLI</h2>
+        <p>Requires Node.js 24.12.0 or later. Choose your package manager.</p>
+        <fieldset class="install-picker">
+          <legend class="sr-only">Package manager</legend>
+          <div class="options" hidden>
+            <label><input name="manager" type="radio" value="pnpm" checked><span>pnpm</span></label>
+            <label><input name="manager" type="radio" value="npm"><span>npm</span></label>
+            <label><input name="manager" type="radio" value="yarn"><span>Yarn</span></label>
+          </div>
+          <div class="command">
+            <pre><code id="install-command" data-archive="https://oddmash.github.io/gyeolscript/downloads/gyeolscript-v0.3.0-rc.2-npm.tgz">pnpm add -D https://oddmash.github.io/gyeolscript/downloads/gyeolscript-v0.3.0-rc.2-npm.tgz
+pnpm exec gyeolscript --version</code></pre>
+            <button type="button" id="copy" hidden>Copy</button>
+          </div>
+          <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+        </fieldset>
+        <noscript><p>For npm or Yarn, use <code>npm install -D</code> or <code>yarn add -D</code> with the same URL.</p></noscript>
+      </section>
+
+      <section class="section versions" id="versions" aria-labelledby="versions-title">
+        <h2 id="versions-title">All versions</h2>
+        <p>Pick a source archive or an installable package for any tagged version.</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col">Version</th><th scope="col">Released</th><th scope="col">Channel</th><th scope="col">Downloads</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">v0.3.0-rc.2</th><td><time datetime="2026-12-15">2026-12-15</time></td><td>RC</td><td><div class="archives"><a href="./downloads/gyeolscript-v0.3.0-rc.2-source.zip" download aria-label="v0.3.0-rc.2 source ZIP">ZIP</a><a href="./downloads/gyeolscript-v0.3.0-rc.2-source.tar.gz" download aria-label="v0.3.0-rc.2 source tar.gz">tar.gz</a><a href="./downloads/gyeolscript-v0.3.0-rc.2-npm.tgz" download aria-label="v0.3.0-rc.2 package TGZ">TGZ</a></div></td></tr>
+              <tr><th scope="row">v0.3.0-rc.1</th><td><time datetime="2026-12-10">2026-12-10</time></td><td>RC</td><td><div class="archives"><a href="./downloads/gyeolscript-v0.3.0-rc.1-source.zip" download aria-label="v0.3.0-rc.1 source ZIP">ZIP</a><a href="./downloads/gyeolscript-v0.3.0-rc.1-source.tar.gz" download aria-label="v0.3.0-rc.1 source tar.gz">tar.gz</a><a href="./downloads/gyeolscript-v0.3.0-rc.1-npm.tgz" download aria-label="v0.3.0-rc.1 package TGZ">TGZ</a></div></td></tr>
+              <tr><th scope="row">v0.3.0-beta.1</th><td><time datetime="2026-12-09">2026-12-09</time></td><td>Beta</td><td><div class="archives"><a href="./downloads/gyeolscript-v0.3.0-beta.1-source.zip" download aria-label="v0.3.0-beta.1 source ZIP">ZIP</a><a href="./downloads/gyeolscript-v0.3.0-beta.1-source.tar.gz" download aria-label="v0.3.0-beta.1 source tar.gz">tar.gz</a><a href="./downloads/gyeolscript-v0.3.0-beta.1-npm.tgz" download aria-label="v0.3.0-beta.1 package TGZ">TGZ</a></div></td></tr>
+              <tr><th scope="row">v1.0.0-rc.1</th><td><time datetime="2026-12-09">2026-12-09</time></td><td>Experimental RC</td><td><div class="archives"><a href="./downloads/gyeolscript-v1.0.0-rc.1-source.zip" download aria-label="v1.0.0-rc.1 source ZIP">ZIP</a><a href="./downloads/gyeolscript-v1.0.0-rc.1-source.tar.gz" download aria-label="v1.0.0-rc.1 source tar.gz">tar.gz</a><a href="./downloads/gyeolscript-v1.0.0-rc.1-npm.tgz" download aria-label="v1.0.0-rc.1 package TGZ">TGZ</a></div></td></tr>
+              <tr><th scope="row">v0.2.0-dev</th><td><time datetime="2026-12-09">2026-12-09</time></td><td>Development</td><td><div class="archives"><a href="./downloads/gyeolscript-v0.2.0-dev-source.zip" download aria-label="v0.2.0-dev source ZIP">ZIP</a><a href="./downloads/gyeolscript-v0.2.0-dev-source.tar.gz" download aria-label="v0.2.0-dev source tar.gz">tar.gz</a><a href="./downloads/gyeolscript-v0.2.0-dev-npm.tgz" download aria-label="v0.2.0-dev package TGZ">TGZ</a></div></td></tr>
+              <tr><th scope="row">v0.1.0-dev</th><td>Tag only</td><td>Development tag</td><td><div class="archives"><a href="./downloads/gyeolscript-v0.1.0-dev-source.zip" download aria-label="v0.1.0-dev source ZIP">ZIP</a><a href="./downloads/gyeolscript-v0.1.0-dev-source.tar.gz" download aria-label="v0.1.0-dev source tar.gz">tar.gz</a><a href="./downloads/gyeolscript-v0.1.0-dev-npm.tgz" download aria-label="v0.1.0-dev package TGZ">TGZ</a></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="integrity"><a href="./downloads/manifest.json">Source commits and SHA-256 checksums</a></p>
+      </section>
+    </main>
+
+    <footer><a href="https://github.com/Oddmash">Oddmash</a><a href="https://github.com/Oddmash/gyeolscript">Source and documentation on GitHub</a></footer>
+  </div>
+</body>
+</html>
