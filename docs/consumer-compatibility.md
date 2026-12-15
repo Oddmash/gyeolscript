@@ -2,9 +2,9 @@
 
 ## N1. 후보와 배포 경로
 
-현재 내부 소비자는 **`v0.3.0-rc.1`**의 커밋 `49d9ceab5007d14fc1421f2ebb0e836bc9d6e304`를 검증 기준으로 사용한다. 이 후보 이후 변경은 테스트와 문서에 한정되므로, 그 변경만 반영하려고 태그를 이동하거나 새 후보를 만들지 않는다. 현재 GitHub Release는 초안이다. 앞서 생성한 `v1.0.0-rc.1`은 별도 프리릴리즈 기록이며 이 후보나 안정판을 대신하지 않는다. 최종 버전 번호와 배포 공개 여부는 이번 작업에서 변경하지 않는다.
+현재 내부 소비자는 **`v0.3.0-rc.1`**의 커밋 `49d9ceab5007d14fc1421f2ebb0e836bc9d6e304`를 검증 기준으로 사용한다. 이 후보 이후 변경은 테스트와 문서에 한정되므로, 그 변경만 반영하려고 태그를 이동하거나 새 후보를 만들지 않는다. 현재 [GitHub Release](https://github.com/Oddmash/gyeolscript/releases/tag/v0.3.0-rc.1)는 비공개 저장소의 프리릴리즈로 발행됐다. 앞서 생성한 `v1.0.0-rc.1`은 별도 프리릴리즈 기록이며 이 후보나 안정판을 대신하지 않는다. 최종 버전 번호와 배포 공개 여부는 이번 작업에서 변경하지 않는다.
 
-같은 후보 커밋에서 [체크아웃 CI](https://github.com/Oddmash/gyeolscript/actions/runs/48242787114), [소스 아카이브 CI](https://github.com/Oddmash/gyeolscript/actions/runs/48242787135), [Boundra 적용·복구 CI](https://github.com/Oddmash/gyeolscript/actions/runs/48242787253)가 통과했고 기존 릴리즈 초안에 링크돼 있다. 태그를 바꾸면 [세 검증을 새 커밋에서 다시 실행](release-verification.md)한다.
+같은 후보 커밋에서 [체크아웃 CI](https://github.com/Oddmash/gyeolscript/actions/runs/48242787114), [소스 아카이브 CI](https://github.com/Oddmash/gyeolscript/actions/runs/48242787135), [Boundra 적용·복구 CI](https://github.com/Oddmash/gyeolscript/actions/runs/48242787253)가 통과했고 해당 릴리즈 노트에 링크돼 있다. 태그를 바꾸면 [세 검증을 새 커밋에서 다시 실행](release-verification.md)한다.
 
 ### 깨끗한 환경에서 사용하기
 
