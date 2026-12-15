@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs";
-import { checkContract } from "./contracts/check-contract.ts";
-import { emitContract } from "./contracts/emit-contract.ts";
-import { ContractSourceError, parseContract } from "./contracts/parse-contract.ts";
-import { formatContractPath, validateContract } from "./contracts/validate-contract.ts";
-import { decodeJson } from "./pilot/decode-json.ts";
+import { compileContracts } from "./contracts/compile-contracts.ts";
+import { ContractSourceError } from "./contracts/parse-contract.ts";
+import { formatContractPath } from "./contracts/validate-contract.ts";
+import { decodeJson } from "./shared/decode-json.ts";
 
 function usage(): string {
   return [
@@ -34,11 +33,9 @@ function run(args: string[]): number {
   }
 
   try {
-    const declarations = checkContract(parseContract(readFileSync(schema, "utf8")));
-    const declaration = declarations.get(type);
-    if (!declaration) throw new Error(`Unknown declaration "${type}".`);
+    const contract = compileContracts(readFileSync(schema, "utf8"))(type);
     if (command === "emit" && (argument === "typescript" || argument === "rust")) {
-      process.stdout.write(emitContract(declaration, argument, option));
+      process.stdout.write(contract.emit(argument, option));
       return 0;
     }
 
@@ -48,7 +45,7 @@ function run(args: string[]): number {
       console.error(`${argument}: [invalid_json] ${decoded.error.message}`);
       return 1;
     }
-    const issue = validateContract(declarations, declaration, decoded.value, option === undefined ? [] : [option]);
+    const issue = contract.validate(decoded.value, option === undefined ? [] : [option]);
     if (issue) {
       console.error(`${argument}: ${formatContractPath(issue.path)}: ${issue.message}`);
       return 1;

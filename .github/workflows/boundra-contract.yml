@@ -9,6 +9,7 @@ on:
       - 'src/contract-cli.ts'
       - 'src/contracts/**'
       - 'src/pilot/decode-json.ts'
+      - 'src/shared/decode-json.ts'
       - 'fixtures/boundra/**'
       - 'experiments/boundra-contract/**'
       - 'package.json'

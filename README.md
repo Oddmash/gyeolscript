@@ -16,6 +16,7 @@ node src/contract-cli.ts emit fixtures/boundra/opt-in-rules.gyeol RuleException 
 - [Contributor commands](CONTRIBUTING.md)
 - [Release readiness and next work](docs/next-steps.md)
 - [Pinned candidate and consumer compatibility](docs/consumer-compatibility.md)
+- [Runnable HTTP contract service](examples/contract-http/README.md)
 - [Architecture and extension boundaries](docs/architecture.md)
 - [Release policy](docs/release-policy.md)
 
