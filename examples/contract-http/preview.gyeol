@@ -7,3 +7,8 @@ contract PreviewResponse {
   label: string;
   href: string;
 }
+
+contract PreviewError {
+  code: string;
+  path: string;
+}

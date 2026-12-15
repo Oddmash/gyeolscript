@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileContracts } from "../../src/contracts/compile-contracts.ts";
 import { formatContractPath } from "../../src/contracts/validate-contract.ts";
+import { compileService } from "../../src/service-language/compile-service.ts";
 import { decodeJson } from "../../src/shared/decode-json.ts";
 
 const maxBodyBytes = 8 * 1024;
@@ -36,6 +37,9 @@ export function createPreviewServer() {
   const selectContract = compileContracts(schema);
   const input = selectContract("PreviewRequest");
   const output = selectContract("PreviewResponse");
+  const failure = selectContract("PreviewError");
+  const handler = readFileSync(new URL("./handler.gyeol", import.meta.url), "utf8");
+  const preview = compileService(handler)("preview");
 
   return createServer({ requestTimeout: 10_000, headersTimeout: 5_000 }, async (request, response) => {
     try {
@@ -84,15 +88,13 @@ export function createPreviewServer() {
       }
       // The checked request contract guarantees these fields are strings.
       const { title, slug } = decoded.value as { title: string; slug: string };
-      const label = title.trim();
-      if (label.length === 0 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-        sendJson(response, 422, { code: "invalid_preview", path: label.length === 0 ? "$.title" : "$.slug" });
-        return;
+      const result = preview(title, slug);
+      if (typeof result !== "object") throw new Error("Preview handler must return a record.");
+      const invalid = Object.hasOwn(result, "code");
+      if ((invalid ? failure : output).validate(result)) {
+        throw new Error("Preview handler returned a value outside its response contract.");
       }
-
-      const preview = { label, href: `/articles/${slug}` };
-      if (output.validate(preview)) throw new Error("Preview did not satisfy its response contract.");
-      sendJson(response, 200, preview);
+      sendJson(response, invalid ? 422 : 200, result);
     } catch {
       if (request.aborted || response.destroyed) return;
       if (response.headersSent) response.destroy();
