@@ -1,9 +1,12 @@
 import { SourceError, type Position } from "../diagnostic.ts";
-import type { Expr, ServiceFunction, ServiceType, Statement } from "./parse-service.ts";
+import type { Expr, ServiceFunction, Statement } from "./parse-service.ts";
 import { builtins } from "./service-builtins.ts";
+import { describes, typeLabel, type ServiceType } from "./service-types.ts";
 
 function requireType(actual: ServiceType, expected: ServiceType, at: Position) {
-  if (actual !== expected) throw new SourceError(at, `Expected ${expected}, received ${actual}.`);
+  if (!describes(actual, expected)) {
+    throw new SourceError(at, `Expected ${typeLabel(expected)}, received ${typeLabel(actual)}.`);
+  }
 }
 
 /** Resolves and checks every function before a host can invoke a handler. */
@@ -25,7 +28,9 @@ export function checkService(functions: readonly ServiceFunction[]): ReadonlyMap
 
     function typeOf(expr: Expr, scope: ReadonlyMap<string, ServiceType>): ServiceType {
       switch (expr.kind) {
-        case "literal": return typeof expr.value === "string" ? "string" : "boolean";
+        case "literal":
+          if (typeof expr.value === "number") return "number";
+          return typeof expr.value === "string" ? "string" : "boolean";
         case "name": {
           const type = scope.get(expr.name);
           if (!type) throw new SourceError(expr.at, `Unknown binding "${expr.name}".`);
@@ -38,22 +43,46 @@ export function checkService(functions: readonly ServiceFunction[]): ReadonlyMap
           const left = typeOf(expr.left, scope);
           const right = typeOf(expr.right, scope);
           if (expr.op === "+") {
-            requireType(left, "string", expr.left.at);
-            requireType(right, "string", expr.right.at);
-            return "string";
+            if (left !== "string" && left !== "number") {
+              throw new SourceError(expr.left.at, "Addition requires strings or numbers.");
+            }
+            requireType(right, left, expr.right.at);
+            return left;
           }
-          if (left === "record") throw new SourceError(expr.at, "Equality requires scalar values.");
+          if (left === "record" || typeof left === "object") throw new SourceError(expr.at, "Equality requires scalar values.");
           requireType(right, left, expr.right.at);
           return "boolean";
         }
         case "record": {
-          const keys = new Set<string>();
+          const fields = new Map<string, ServiceType>();
           for (const { key, value } of expr.fields) {
-            if (keys.has(key)) throw new SourceError(value.at, `Duplicate field "${key}".`);
-            keys.add(key);
-            requireType(typeOf(value, scope), "string", value.at);
+            if (fields.has(key)) throw new SourceError(value.at, `Duplicate field "${key}".`);
+            fields.set(key, typeOf(value, scope));
           }
-          return "record";
+          return { kind: "object", fields };
+        }
+        case "array": {
+          let item: ServiceType = "never";
+          for (const value of expr.values) {
+            const type = typeOf(value, scope);
+            if (describes(item, type)) item = type;
+            else requireType(type, item, value.at);
+          }
+          return { kind: "array", item };
+        }
+        case "field": {
+          const target = typeOf(expr.target, scope);
+          const field = typeof target === "object" && target.kind === "object" && target.fields.get(expr.key);
+          if (!field) throw new SourceError(expr.at, `Unknown field "${expr.key}".`);
+          return field;
+        }
+        case "index": {
+          const target = typeOf(expr.target, scope);
+          if (typeof target !== "object" || target.kind !== "array") {
+            throw new SourceError(expr.target.at, "Indexing requires an array.");
+          }
+          requireType(typeOf(expr.index, scope), "number", expr.index.at);
+          return target.item;
         }
         case "call": {
           const local = declarations.get(expr.name);

@@ -21,3 +21,9 @@ HTTP 예제의 [handler.gyeol](../examples/contract-http/handler.gyeol)에 실�
 node --test src/service-language/service-language.test.ts examples/contract-http/server.test.ts
 node examples/contract-http/server.ts
 ```
+
+## 등록·조회 API의 데이터 타입 결정
+
+함수 시그니처는 유한한 `number`, 배열 `T[]`, 필드가 정해진 레코드 `{ title: string; tags: string[]; }`를 지원한다. 레코드 필드는 선언한 이름과 타입으로 읽고, 배열 리터럴은 같은 타입의 항목으로 구성한다. 빈 배열은 구체적인 배열 타입에 맞춰 사용할 수 있다. 배열 인덱스는 0부터 시작하며 범위를 벗어나면 실행 오류를 반환한다. `+`는 문자열 연결 또는 유한한 숫자의 합을 처리한다. 타입 변환은 없고, 기존 `record` 반환은 문자열 필드에 대한 호환 경로로 유지한다.
+
+정상 예제는 `function first(input: { tags: string[]; }): string { return input.tags[0]; }`이다. `input.missing`은 실행 전에 존재하지 않는 필드로 진단한다. 호스트가 배열의 원소나 레코드 필드에 다른 타입을 넘기면 정확한 값 경로를 반환하고 함수를 실행하지 않는다.

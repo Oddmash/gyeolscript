@@ -48,3 +48,27 @@ test("service execution rejects string growth before allocating the concatenatio
   assert.throws(() => grow("x".repeat(32_769)), /string exceeded/);
   assert.equal(grow("ok"), "okok");
 });
+
+test("service data supports typed fields, arrays, indexing and finite numeric addition", async () => {
+  const { ServiceInputError } = await import("./service-types.ts");
+  const invoke = compileService(`
+    function update(input: { title: string; tags: string[]; revision: number; }): { title: string; tags: string[]; revision: number; } {
+      return { title: input.title, tags: [input.tags[0], "saved"], revision: input.revision + 1 };
+    }
+    function empty(): string[] { return []; }
+    function add(a: number, b: number): number { return a + b; }
+  `);
+  const update = invoke("update");
+  assert.deepEqual(update({ title: "A", tags: ["one"], revision: 2 }), { title: "A", tags: ["one", "saved"], revision: 3 });
+  assert.deepEqual(invoke("empty")(), []);
+  assert.throws(() => update({ title: "A", tags: [], revision: 2 }), /index is out of bounds/);
+  assert.throws(() => update({ title: "A", tags: [42], revision: 2 }), (error) => {
+    assert.ok(error instanceof ServiceInputError);
+    assert.deepEqual(error.path, ["input", "tags", 0]);
+    return true;
+  });
+  assert.throws(() => invoke("add")(Infinity, 1), ServiceInputError);
+  assert.throws(() => invoke("add")(Number.MAX_VALUE, Number.MAX_VALUE), /not finite/);
+  assert.throws(() => compileService('function f(x: { tags: string[]; }): string { return x.missing; }'), /Unknown field/);
+  assert.throws(() => compileService('function f(): string[] { return ["title", 1]; }'), /Expected string, received number/);
+});

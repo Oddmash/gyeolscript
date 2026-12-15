@@ -41,3 +41,7 @@
 ## 서비스 사용 단계
 
 [서비스 개발 마일스톤](https://github.com/Oddmash/gyeolscript/milestone/1)의 첫 완료 기준은 로컬 HTTP 서버에서 동일한 계약 코어로 요청과 응답을 검증하고, 정상·오류·본문 제한을 실제 요청으로 재현하는 것이다. 실행법과 선언 생성 명령은 [HTTP 예제](../examples/contract-http/README.md)에 있다. 이후 실제 소비 서비스가 정해지면 그 서비스의 정상·실패 표본과 운영 요구를 기준으로 다음 기능을 정한다.
+
+## 등록·조회 서비스
+
+[글 서비스 마일스톤](https://github.com/Oddmash/gyeolscript/milestone/3)은 구조화된 값, 재시작 가능한 저장 예제, 검증된 소스 프리릴리즈를 다룬다. [예제 문서](../examples/article-service/README.md)의 명령으로 등록 및 조회를 재현한다. 외부 배포 시에는 실제 서비스가 저장 어댑터와 운영 방식을 결정한다.

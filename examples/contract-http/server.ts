@@ -1,31 +1,13 @@
 import { readFileSync } from "node:fs";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compileContracts } from "../../src/contracts/compile-contracts.ts";
 import { formatContractPath } from "../../src/contracts/validate-contract.ts";
 import { compileService } from "../../src/service-language/compile-service.ts";
-import { decodeJson } from "../../src/shared/decode-json.ts";
+import { readJsonRequest, sendJson } from "./http-json.ts";
 
-const maxBodyBytes = 8 * 1024;
 const previewPath = "/v1/preview";
-
-function sendJson(response: ServerResponse, status: number, value: object) {
-  response.writeHead(status, { "content-type": "application/json; charset=utf-8" });
-  response.end(JSON.stringify(value));
-}
-
-async function readBody(request: IncomingMessage): Promise<Buffer | undefined> {
-  const chunks: Buffer[] = [];
-  let size = 0;
-  // Keep the socket open long enough to send 413 when leaving the iterator early.
-  for await (const chunk of request.iterator({ destroyOnReturn: false })) {
-    size += chunk.length;
-    if (size > maxBodyBytes) return undefined;
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks, size);
-}
 
 /**
  * Compiles the service contract at startup. Each HTTP request is decoded and
@@ -54,32 +36,8 @@ export function createPreviewServer() {
         sendJson(response, 405, { code: "method_not_allowed" });
         return;
       }
-      if (request.headers["content-type"]?.split(";", 1)[0].trim().toLowerCase() !== "application/json") {
-        request.resume();
-        sendJson(response, 415, { code: "unsupported_media_type" });
-        return;
-      }
-
-      const length = request.headers["content-length"];
-      const bytes = length !== undefined && Number(length) > maxBodyBytes ? undefined : await readBody(request);
-      if (!bytes) {
-        response.setHeader("connection", "close");
-        sendJson(response, 413, { code: "body_too_large" });
-        return;
-      }
-
-      let text: string;
-      try {
-        text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-      } catch {
-        sendJson(response, 400, { code: "invalid_utf8" });
-        return;
-      }
-      const decoded = decodeJson(text);
-      if (!decoded.ok) {
-        sendJson(response, 400, { code: decoded.error.code });
-        return;
-      }
+      const decoded = await readJsonRequest(request, response);
+      if (!decoded.ok) return;
 
       const issue = input.validate(decoded.value);
       if (issue) {
