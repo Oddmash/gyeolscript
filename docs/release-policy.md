@@ -31,7 +31,7 @@
 
 ### 다운로드 페이지 갱신
 
-발행 승인된 태그를 `scripts/download-versions.json`에 추가하고 `pnpm install --frozen-lockfile`과 `pnpm build:downloads`를 실행한다. `docs/index.html`에 새 버전 행을 추가한다. 소개 버전이 바뀌면 다운로드 버튼과 설치 명령도 갱신한다. 기존 배포 파일은 체크섬으로 검증하며 바꾸지 않는다. 새 아카이브를 깨끗한 환경에서 설치하고 실행한 뒤 일반 PR 흐름으로 반영한다. Pages는 `main`의 `/docs`를 배포한다.
+발행 승인된 태그를 `scripts/download-versions.json`에 추가하고 `pnpm install --frozen-lockfile`과 `pnpm build:downloads`를 실행한다. `docs/index.html`에 새 버전 행을 추가한다. 소개 버전이 바뀌면 다운로드 버튼과 설치 명령도 갱신한다. 기존 배포 파일은 체크섬으로 검증하며 바꾸지 않는다. 새 아카이브를 깨끗한 환경에서 설치하고 실행한 뒤 일반 PR 흐름으로 반영한다. Pages는 `main`의 `/docs`를 배포한다. 다운로드 페이지의 CSS, 테마 토큰 또는 JS를 수정했을 때도 `pnpm build:downloads`를 실행해 HTML의 파일 버전을 갱신한다.
 
 ### npm 사전 릴리스 게시
 
