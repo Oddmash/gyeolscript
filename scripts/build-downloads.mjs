@@ -73,7 +73,10 @@ try {
   const declarations = Object.entries(tokens).map(([key, value]) => `  --${key}: ${value};`).join("\n");
   writeFileSync(join(root, "docs/download-tokens.css"), `/* Generated from scripts/download-theme.json. */\n:root {\n${declarations}\n}\n`);
   const page = join(root, "docs/index.html");
-  const pageAssets = ["download-tokens.css", "download.css", "forest.css", "download.js", "assets/forest-cedar.webp"];
+  const pageAssets = [
+    "download-tokens.css", "download.css", "forest.css", "download.js",
+    "assets/forest-cedar.webp", "assets/bricolage-grotesque-5.3.2-latin.woff2",
+  ];
   const assetHash = createHash("sha256");
   for (const name of pageAssets) {
     assetHash.update(readFileSync(join(root, "docs", name)));
