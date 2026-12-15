@@ -23,7 +23,7 @@ function post(url: string, body: string | Uint8Array, contentType = "application
   return fetch(`${url}/v1/preview`, {
     method: "POST",
     headers: { "content-type": contentType },
-    body,
+    body: typeof body === "string" ? body : Uint8Array.from(body).buffer,
   });
 }
 
