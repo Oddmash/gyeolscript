@@ -1,0 +1,238 @@
+.woodland {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(175deg, transparent 45rem, color-mix(in srgb, var(--clearing), transparent 26%) 45rem, transparent 64rem);
+}
+
+.tree-stand {
+  --tree: polygon(50% 0%, 60% 20%, 55% 18%, 71% 36%, 63% 33%, 82% 51%, 70% 47%, 91% 66%, 74% 61%, 100% 82%, 55% 77%, 55% 100%, 45% 100%, 45% 77%, 0% 82%, 26% 61%, 9% 66%, 30% 47%, 18% 51%, 37% 33%, 29% 36%, 45% 18%, 40% 20%);
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: min(31vw, 34rem);
+}
+.tree-stand-left { left: 0; }
+.tree-stand-right { right: 0; transform: scaleX(-1); }
+.tree-stand span {
+  position: absolute;
+  width: var(--spread);
+  height: var(--height);
+  top: var(--top);
+  left: var(--left);
+  clip-path: var(--tree);
+  mask-image: linear-gradient(#000 85%, transparent);
+  background: var(--tone);
+  filter: blur(1px);
+}
+.tree-stand span:nth-child(1) { --spread: 57%; --height: 30rem; --top: -5.5rem; --left: 40%; --tone: color-mix(in srgb, var(--fog), var(--ground) 55%); opacity: .54; }
+.tree-stand span:nth-child(2) { --spread: 61%; --height: 42rem; --top: -10rem; --left: 15%; --tone: var(--ground); opacity: .70; }
+.tree-stand span:nth-child(3) { --spread: 77%; --height: 49rem; --top: -14rem; --left: -29%; --tone: var(--canopy); opacity: .72; }
+.tree-stand span:nth-child(4) { --spread: 76%; --height: 43rem; --top: 34rem; --left: -22%; --tone: var(--canopy); opacity: .45; }
+.tree-stand-right span:nth-child(1) { --top: -1rem; --left: 32%; }
+.tree-stand-right span:nth-child(2) { --top: -13rem; --left: 7%; }
+.tree-stand-right span:nth-child(3) { --top: -10.5rem; --left: -38%; }
+.tree-stand-right span:nth-child(4) { --top: 42rem; --left: -28%; }
+
+.forest-floor {
+  position: absolute;
+  top: 29rem;
+  left: -12%;
+  right: -12%;
+  height: 32rem;
+  transform: rotate(-4deg);
+  background:
+    radial-gradient(ellipse 55% 30% at 34% 35%, color-mix(in srgb, var(--bracken), transparent 36%), transparent),
+    radial-gradient(ellipse 55% 48% at 80% 24%, var(--ground), transparent);
+  mask-image: linear-gradient(transparent, #000 22%, #000 63%, transparent);
+}
+
+.tree-near {
+  position: absolute;
+  z-index: 1;
+  width: clamp(20rem, 45vw, 43rem);
+  height: auto;
+  max-width: none;
+  mask-image: linear-gradient(90deg, #000 48%, transparent 97%);
+}
+.tree-near-left { top: -12rem; left: clamp(-18rem, -15vw, -5rem); }
+.tree-near-right { top: -1rem; right: clamp(-27rem, -22vw, -8rem); transform: scaleX(-1); opacity: .83; }
+
+.wildlife { position: absolute; inset: 0 0 auto; height: 35rem; pointer-events: none; }
+.bird, .squirrel, .monkey { position: absolute; opacity: 0; }
+
+.bird {
+  left: -3rem;
+  top: 6.3rem;
+  width: 1.5rem;
+  height: .6rem;
+  color: var(--wildlife-wing);
+}
+.bird i {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  clip-path: polygon(0 9%, 26% 23%, 48% 62%, 69% 31%, 100% 10%, 77% 53%, 56% 76%, 68% 78%, 52% 90%, 42% 87%, 24% 55%);
+}
+.bird i:nth-child(2) { top: -11px; left: -30px; transform: scale(.72); opacity: .77; }
+.bird i:nth-child(3) { top: 12px; left: -55px; transform: scale(.56); opacity: .67; }
+
+.squirrel {
+  width: 3rem;
+  height: 3.2rem;
+  left: clamp(.25rem, 3.7vw, 4.4rem);
+  top: 29rem;
+  color: var(--wildlife-fur);
+  border-radius: 45% 42% 40% 46%;
+  background: currentColor;
+  box-shadow: inset 6px -7px var(--wildlife-shadow);
+}
+.squirrel::before {
+  content: "";
+  position: absolute;
+  width: 1.6rem;
+  height: 2.1rem;
+  left: -.75rem;
+  top: -1.3rem;
+  border-radius: 60% 44% 54% 46%;
+  background: var(--wildlife-shadow);
+  transform: rotate(-24deg);
+}
+.squirrel-face {
+  position: absolute;
+  width: 2.05rem;
+  height: 1.55rem;
+  top: -.54rem;
+  left: .94rem;
+  transform: rotate(-8deg);
+  border-radius: 55% 47% 44% 50%;
+  background:
+    radial-gradient(circle at 75% 39%, var(--canopy) 0 7%, transparent 8%),
+    linear-gradient(currentColor 60%, var(--wildlife-cream) 61%);
+}
+.squirrel-face::before {
+  content: "";
+  position: absolute;
+  width: .68rem;
+  height: .83rem;
+  left: .38rem;
+  top: -.47rem;
+  border-radius: 58% 58% 34% 35%;
+  background: currentColor;
+  transform: rotate(-17deg);
+}
+.acorn {
+  position: absolute;
+  width: .64rem;
+  height: .76rem;
+  top: .62rem;
+  right: -.27rem;
+  border-radius: 25% 23% 48% 48%;
+  background: linear-gradient(var(--ground) 0 30%, var(--sand) 31%);
+  transform: rotate(27deg);
+}
+.acorn::before {
+  content: "";
+  position: absolute;
+  width: .13rem;
+  height: .26rem;
+  left: .27rem;
+  bottom: 95%;
+  background: var(--ground);
+}
+
+.monkey {
+  top: 12.5rem;
+  right: clamp(2rem, 8vw, 9rem);
+  width: 1.7rem;
+  height: .94rem;
+  border-radius: 52% 45% 51% 43%;
+  color: var(--wildlife-shadow);
+  background: currentColor;
+}
+.monkey::before {
+  content: "";
+  position: absolute;
+  left: -.95rem;
+  top: -.3rem;
+  width: 1.22rem;
+  height: .62rem;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-right-color: transparent;
+  border-radius: 52%;
+  transform: rotate(26deg);
+}
+.monkey::after {
+  content: "";
+  position: absolute;
+  top: -.53rem;
+  right: -.4rem;
+  width: .83rem;
+  height: .88rem;
+  border-radius: 52%;
+  background: linear-gradient(110deg, currentColor 54%, var(--wildlife-cream) 56%);
+}
+.monkey i {
+  position: absolute;
+  width: 1.85rem;
+  height: .7rem;
+  bottom: -.4rem;
+  left: -.15rem;
+  background: currentColor;
+  clip-path: polygon(20% 0%, 46% 0%, 37% 87%, 6% 100%, 0% 75%, 22% 65%, 65% 0%, 90% 2%, 97% 66%, 100% 85%, 79% 90%, 72% 55%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .has-started .bird { animation: woodland-flight 3.8s 9s ease-in-out both paused; }
+  .has-started .bird i { animation: woodland-wings .42s 9s 9 ease-in-out both paused; }
+  .has-started .squirrel { animation: woodland-peek 3.6s 19s ease-out both paused; }
+  .has-started .monkey { animation: woodland-leap 2.3s 32s ease-in-out both paused; }
+  .is-watching :is(.bird, .bird i, .squirrel, .monkey) { animation-play-state: running; }
+}
+
+@keyframes woodland-flight {
+  0% { opacity: 0; transform: translate(0, 12px) rotate(-9deg); }
+  12% { opacity: .88; }
+  36% { transform: translate(38vw, -19px) rotate(4deg); }
+  63% { transform: translate(68vw, -8px) rotate(-8deg); }
+  88% { opacity: .75; }
+  100% { opacity: 0; transform: translate(calc(100vw + 6rem), -40px) rotate(2deg); }
+}
+@keyframes woodland-wings {
+  0%, 100% { scale: 1 1; }
+  45% { scale: 1 .40; }
+}
+@keyframes woodland-peek {
+  0%, 100% { opacity: 0; transform: translate(-2.4rem, 12px) rotate(-18deg); }
+  24%, 37% { opacity: 1; transform: translate(0, 0) rotate(6deg); }
+  71% { opacity: 1; transform: translate(2px, -1px) rotate(-2deg); }
+}
+@keyframes woodland-leap {
+  0%, 100% { opacity: 0; }
+  0% { transform: translate(-3rem, 8px) rotate(-10deg); }
+  18%, 71% { opacity: .9; }
+  43% { transform: translate(-1rem, -31px) rotate(-17deg); }
+  82% { transform: translate(3.7rem, 9px) rotate(12deg); }
+  100% { transform: translate(4.1rem, 16px) rotate(15deg); }
+}
+
+@media (max-width: 770px) {
+  .tree-stand span:nth-child(1) { opacity: .29; }
+  .tree-near-left { left: -15rem; top: -8rem; }
+  .tree-near-right { right: -16rem; top: 2.4rem; }
+  .squirrel { top: 29rem; left: .65rem; scale: .75; }
+  .monkey { top: 23rem; right: .65rem; scale: .72; }
+}
+@media (max-width: 576px) {
+  .woodland { background: none; }
+  .tree-stand { width: 23vw; }
+  .tree-stand span:nth-child(2) { opacity: .62; }
+  .tree-near { opacity: .58; }
+  .tree-near-left { left: -14.4rem; }
+  .tree-near-right { right: -14.8rem; }
+  .bird { top: 5.25rem; }
+  .wildlife { height: 33rem; }
+}

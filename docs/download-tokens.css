@@ -16,4 +16,9 @@
   --rounded: ui-rounded, "Avenir Next Rounded", "Arial Rounded MT Bold", system-ui, sans-serif;
   --sans: system-ui, -apple-system, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  --bracken: #334934;
+  --wildlife-wing: #d6d8ae;
+  --wildlife-fur: #ba7c45;
+  --wildlife-cream: #edc388;
+  --wildlife-shadow: #7d4e37;
 }
