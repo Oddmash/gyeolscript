@@ -34,3 +34,20 @@ copy.addEventListener("click", async () => {
     feedback.textContent = "Copy the selected commands.";
   }
 });
+
+const wildlife = document.querySelector(".wildlife");
+let heroInView = false;
+
+// Keep each encounter on its original timeline while the hero is offscreen or the tab is hidden.
+function updateWildlife() {
+  const watching = heroInView && !document.hidden;
+  if (watching) wildlife.classList.add("has-started");
+  wildlife.classList.toggle("is-watching", watching);
+}
+
+const heroObserver = new IntersectionObserver(([entry]) => {
+  heroInView = entry.isIntersecting && entry.intersectionRatio >= 0.25;
+  updateWildlife();
+}, { threshold: 0.25 });
+heroObserver.observe(document.querySelector(".hero"));
+document.addEventListener("visibilitychange", updateWildlife);

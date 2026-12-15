@@ -1,0 +1,3 @@
+contract Trail {
+  name: string;
+}
